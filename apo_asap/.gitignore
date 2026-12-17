@@ -1,0 +1,13 @@
+# Raw 16MB CSV is staged locally from /ihome/dvillarreal/alc307/...
+data/raw/
+
+# Runtime caches, SLURM logs, and large rollout artifacts
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.venv/
+results/*/train/*/prompt_cache/
+results/*/run/prompt_cache/
+logs/
+*.out
+*.err

@@ -1,0 +1,510 @@
+{
+  "calibration_split": 4,
+  "total_essays": 2595,
+  "sets": {
+    "1": {
+      "essay_set": 1,
+      "n": 349,
+      "r_min": 2,
+      "r_max": 12,
+      "score_min": 3,
+      "score_q25": 8.0,
+      "score_median": 8.0,
+      "score_q75": 10.0,
+      "score_max": 12,
+      "features": {
+        "WORD_COUNT": {
+          "min": 56.0,
+          "q25": 283.0,
+          "q50": 373.0,
+          "q75": 442.0,
+          "max": 781.0,
+          "mean": 365.3,
+          "std": 118.4,
+          "spearman_r": 0.7816
+        },
+        "SENTENCE_COUNT": {
+          "min": 1.0,
+          "q25": 18.0,
+          "q50": 23.0,
+          "q75": 29.0,
+          "max": 68.0,
+          "mean": 23.18,
+          "std": 9.15,
+          "spearman_r": 0.6712
+        },
+        "LEMMA_COUNT": {
+          "min": 37.0,
+          "q25": 125.0,
+          "q50": 152.0,
+          "q75": 181.0,
+          "max": 304.0,
+          "mean": 153.52,
+          "std": 43.31,
+          "spearman_r": 0.8228
+        },
+        "COMPLEX_WORDS_DC": {
+          "min": 11.0,
+          "q25": 72.0,
+          "q50": 97.0,
+          "q75": 122.0,
+          "max": 228.0,
+          "mean": 99.75,
+          "std": 38.51,
+          "spearman_r": 0.8013
+        },
+        "HAPAX": {
+          "min": 28.0,
+          "q25": 89.0,
+          "q50": 110.0,
+          "q75": 137.0,
+          "max": 230.0,
+          "mean": 114.02,
+          "std": 36.41,
+          "spearman_r": 0.7743
+        }
+      }
+    },
+    "2": {
+      "essay_set": 2,
+      "n": 350,
+      "r_min": 1,
+      "r_max": 6,
+      "score_min": 1,
+      "score_q25": 3.0,
+      "score_median": 3.0,
+      "score_q75": 4.0,
+      "score_max": 6,
+      "features": {
+        "WORD_COUNT": {
+          "min": 31.0,
+          "q25": 269.25,
+          "q50": 356.5,
+          "q75": 465.0,
+          "max": 808.0,
+          "mean": 369.52,
+          "std": 151.9,
+          "spearman_r": 0.6924
+        },
+        "SENTENCE_COUNT": {
+          "min": 2.0,
+          "q25": 13.0,
+          "q50": 19.0,
+          "q75": 26.0,
+          "max": 49.0,
+          "mean": 19.76,
+          "std": 8.88,
+          "spearman_r": 0.6643
+        },
+        "LEMMA_COUNT": {
+          "min": 20.0,
+          "q25": 112.0,
+          "q50": 140.0,
+          "q75": 171.0,
+          "max": 269.0,
+          "mean": 141.71,
+          "std": 45.78,
+          "spearman_r": 0.6939
+        },
+        "COMPLEX_WORDS_DC": {
+          "min": 0.0,
+          "q25": 60.0,
+          "q50": 84.0,
+          "q75": 113.0,
+          "max": 224.0,
+          "mean": 88.19,
+          "std": 40.75,
+          "spearman_r": 0.7244
+        },
+        "HAPAX": {
+          "min": 14.0,
+          "q25": 76.25,
+          "q50": 99.0,
+          "q75": 123.75,
+          "max": 210.0,
+          "mean": 101.48,
+          "std": 35.43,
+          "spearman_r": 0.6651
+        }
+      }
+    },
+    "3": {
+      "essay_set": 3,
+      "n": 336,
+      "r_min": 0,
+      "r_max": 3,
+      "score_min": 0,
+      "score_q25": 1.0,
+      "score_median": 2.0,
+      "score_q75": 2.0,
+      "score_max": 3,
+      "features": {
+        "WORD_COUNT": {
+          "min": 10.0,
+          "q25": 71.0,
+          "q50": 103.5,
+          "q75": 151.5,
+          "max": 343.0,
+          "mean": 114.94,
+          "std": 55.05,
+          "spearman_r": 0.7051
+        },
+        "SENTENCE_COUNT": {
+          "min": 1.0,
+          "q25": 4.0,
+          "q50": 6.0,
+          "q75": 8.0,
+          "max": 21.0,
+          "mean": 6.5,
+          "std": 3.27,
+          "spearman_r": 0.5933
+        },
+        "LEMMA_COUNT": {
+          "min": 10.0,
+          "q25": 47.0,
+          "q50": 65.5,
+          "q75": 87.0,
+          "max": 149.0,
+          "mean": 68.37,
+          "std": 27.26,
+          "spearman_r": 0.7056
+        },
+        "COMPLEX_WORDS_DC": {
+          "min": 3.0,
+          "q25": 18.0,
+          "q50": 26.5,
+          "q75": 41.0,
+          "max": 90.0,
+          "mean": 30.76,
+          "std": 16.59,
+          "spearman_r": 0.6871
+        },
+        "HAPAX": {
+          "min": 10.0,
+          "q25": 39.0,
+          "q50": 53.0,
+          "q75": 69.0,
+          "max": 133.0,
+          "mean": 55.9,
+          "std": 22.56,
+          "spearman_r": 0.6675
+        }
+      }
+    },
+    "4": {
+      "essay_set": 4,
+      "n": 359,
+      "r_min": 0,
+      "r_max": 3,
+      "score_min": 0,
+      "score_q25": 1.0,
+      "score_median": 2.0,
+      "score_q75": 2.0,
+      "score_max": 3,
+      "features": {
+        "WORD_COUNT": {
+          "min": 5.0,
+          "q25": 57.0,
+          "q50": 91.0,
+          "q75": 130.0,
+          "max": 372.0,
+          "mean": 97.79,
+          "std": 55.94,
+          "spearman_r": 0.7693
+        },
+        "SENTENCE_COUNT": {
+          "min": 1.0,
+          "q25": 3.0,
+          "q50": 4.0,
+          "q75": 6.0,
+          "max": 27.0,
+          "mean": 4.66,
+          "std": 3.08,
+          "spearman_r": 0.6565
+        },
+        "LEMMA_COUNT": {
+          "min": 5.0,
+          "q25": 36.5,
+          "q50": 54.0,
+          "q75": 69.5,
+          "max": 154.0,
+          "mean": 55.33,
+          "std": 24.15,
+          "spearman_r": 0.7569
+        },
+        "COMPLEX_WORDS_DC": {
+          "min": 1.0,
+          "q25": 11.0,
+          "q50": 19.0,
+          "q75": 31.0,
+          "max": 88.0,
+          "mean": 22.71,
+          "std": 15.58,
+          "spearman_r": 0.7448
+        },
+        "HAPAX": {
+          "min": 5.0,
+          "q25": 30.0,
+          "q50": 41.0,
+          "q75": 53.5,
+          "max": 120.0,
+          "mean": 43.07,
+          "std": 18.11,
+          "spearman_r": 0.7099
+        }
+      }
+    },
+    "5": {
+      "essay_set": 5,
+      "n": 360,
+      "r_min": 0,
+      "r_max": 4,
+      "score_min": 0,
+      "score_q25": 2.0,
+      "score_median": 2.0,
+      "score_q75": 3.0,
+      "score_max": 4,
+      "features": {
+        "WORD_COUNT": {
+          "min": 15.0,
+          "q25": 79.0,
+          "q50": 120.0,
+          "q75": 166.0,
+          "max": 286.0,
+          "mean": 124.59,
+          "std": 57.11,
+          "spearman_r": 0.8147
+        },
+        "SENTENCE_COUNT": {
+          "min": 1.0,
+          "q25": 4.0,
+          "q50": 6.0,
+          "q75": 9.0,
+          "max": 17.0,
+          "mean": 6.81,
+          "std": 3.31,
+          "spearman_r": 0.6955
+        },
+        "LEMMA_COUNT": {
+          "min": 13.0,
+          "q25": 47.0,
+          "q50": 70.0,
+          "q75": 88.0,
+          "max": 150.0,
+          "mean": 69.03,
+          "std": 26.26,
+          "spearman_r": 0.809
+        },
+        "COMPLEX_WORDS_DC": {
+          "min": 1.0,
+          "q25": 20.0,
+          "q50": 33.0,
+          "q75": 49.0,
+          "max": 94.0,
+          "mean": 35.32,
+          "std": 19.05,
+          "spearman_r": 0.8169
+        },
+        "HAPAX": {
+          "min": 12.0,
+          "q25": 36.0,
+          "q50": 54.0,
+          "q75": 67.25,
+          "max": 123.0,
+          "mean": 53.32,
+          "std": 20.32,
+          "spearman_r": 0.778
+        }
+      }
+    },
+    "6": {
+      "essay_set": 6,
+      "n": 362,
+      "r_min": 0,
+      "r_max": 4,
+      "score_min": 0,
+      "score_q25": 2.0,
+      "score_median": 3.0,
+      "score_q75": 3.0,
+      "score_max": 4,
+      "features": {
+        "WORD_COUNT": {
+          "min": 8.0,
+          "q25": 121.0,
+          "q50": 152.0,
+          "q75": 187.75,
+          "max": 454.0,
+          "mean": 155.33,
+          "std": 54.31,
+          "spearman_r": 0.6601
+        },
+        "SENTENCE_COUNT": {
+          "min": 1.0,
+          "q25": 6.0,
+          "q50": 8.0,
+          "q75": 10.0,
+          "max": 20.0,
+          "mean": 7.84,
+          "std": 3.05,
+          "spearman_r": 0.6107
+        },
+        "LEMMA_COUNT": {
+          "min": 8.0,
+          "q25": 70.0,
+          "q50": 86.0,
+          "q75": 102.0,
+          "max": 196.0,
+          "mean": 86.23,
+          "std": 25.1,
+          "spearman_r": 0.6715
+        },
+        "COMPLEX_WORDS_DC": {
+          "min": 1.0,
+          "q25": 34.0,
+          "q50": 45.0,
+          "q75": 57.0,
+          "max": 137.0,
+          "mean": 45.58,
+          "std": 17.73,
+          "spearman_r": 0.6643
+        },
+        "HAPAX": {
+          "min": 8.0,
+          "q25": 58.0,
+          "q50": 72.0,
+          "q75": 86.0,
+          "max": 163.0,
+          "mean": 71.71,
+          "std": 21.18,
+          "spearman_r": 0.6282
+        }
+      }
+    },
+    "7": {
+      "essay_set": 7,
+      "n": 337,
+      "r_min": 0,
+      "r_max": 24,
+      "score_min": 3,
+      "score_q25": 13.0,
+      "score_median": 16.0,
+      "score_q75": 20.0,
+      "score_max": 24,
+      "features": {
+        "WORD_COUNT": {
+          "min": 5.0,
+          "q25": 117.0,
+          "q50": 161.0,
+          "q75": 227.0,
+          "max": 647.0,
+          "mean": 177.48,
+          "std": 89.97,
+          "spearman_r": 0.6127
+        },
+        "SENTENCE_COUNT": {
+          "min": 1.0,
+          "q25": 7.0,
+          "q50": 11.0,
+          "q75": 18.0,
+          "max": 59.0,
+          "mean": 12.96,
+          "std": 9.12,
+          "spearman_r": 0.6307
+        },
+        "LEMMA_COUNT": {
+          "min": 5.0,
+          "q25": 63.0,
+          "q50": 85.0,
+          "q75": 108.0,
+          "max": 266.0,
+          "mean": 87.66,
+          "std": 35.49,
+          "spearman_r": 0.6877
+        },
+        "COMPLEX_WORDS_DC": {
+          "min": 1.0,
+          "q25": 24.0,
+          "q50": 38.0,
+          "q75": 56.0,
+          "max": 191.0,
+          "mean": 43.4,
+          "std": 27.13,
+          "spearman_r": 0.6583
+        },
+        "HAPAX": {
+          "min": 5.0,
+          "q25": 48.0,
+          "q50": 64.0,
+          "q75": 83.0,
+          "max": 211.0,
+          "mean": 67.33,
+          "std": 27.5,
+          "spearman_r": 0.7149
+        }
+      }
+    },
+    "8": {
+      "essay_set": 8,
+      "n": 142,
+      "r_min": 0,
+      "r_max": 60,
+      "score_min": 15,
+      "score_q25": 32.0,
+      "score_median": 36.0,
+      "score_q75": 40.0,
+      "score_max": 48,
+      "features": {
+        "WORD_COUNT": {
+          "min": 63.0,
+          "q25": 457.75,
+          "q50": 635.0,
+          "q75": 772.0,
+          "max": 850.0,
+          "mean": 596.68,
+          "std": 206.82,
+          "spearman_r": 0.5302
+        },
+        "SENTENCE_COUNT": {
+          "min": 1.0,
+          "q25": 23.25,
+          "q50": 33.0,
+          "q75": 43.0,
+          "max": 96.0,
+          "mean": 33.65,
+          "std": 16.85,
+          "spearman_r": 0.6068
+        },
+        "LEMMA_COUNT": {
+          "min": 43.0,
+          "q25": 173.5,
+          "q50": 220.0,
+          "q75": 260.0,
+          "max": 339.0,
+          "mean": 213.77,
+          "std": 64.9,
+          "spearman_r": 0.6339
+        },
+        "COMPLEX_WORDS_DC": {
+          "min": 17.0,
+          "q25": 98.0,
+          "q50": 139.5,
+          "q75": 185.0,
+          "max": 348.0,
+          "mean": 141.94,
+          "std": 63.4,
+          "spearman_r": 0.6179
+        },
+        "HAPAX": {
+          "min": 34.0,
+          "q25": 118.25,
+          "q50": 158.0,
+          "q75": 191.75,
+          "max": 272.0,
+          "mean": 155.23,
+          "std": 52.01,
+          "spearman_r": 0.6389
+        }
+      }
+    }
+  }
+}
