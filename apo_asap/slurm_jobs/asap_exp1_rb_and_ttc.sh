@@ -19,7 +19,8 @@
 set -euo pipefail
 module purge
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APO_ASAP_DIR="${APO_ASAP_DIR:-/ix1/xli/bkb45/essay_eval/apo_asap}"
+SCRIPT_DIR="${APO_ASAP_DIR}/slurm_jobs"
 source "${SCRIPT_DIR}/_cluster.sh"
 source "${SCRIPT_DIR}/_vllm_dual.sh"
 

@@ -22,7 +22,8 @@
 set -euo pipefail
 module purge
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APO_ASAP_DIR="${APO_ASAP_DIR:-/ix1/xli/bkb45/essay_eval/apo_asap}"
+SCRIPT_DIR="${APO_ASAP_DIR}/slurm_jobs"
 source "${SCRIPT_DIR}/_cluster.sh"
 
 TID="${SLURM_ARRAY_TASK_ID:?Set SLURM_ARRAY_TASK_ID 0..23}"
