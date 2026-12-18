@@ -76,8 +76,8 @@ def _eval_one_greedy(
     scored = score_prediction(raw, y_true, eset)
     scored["essay_id"] = eid
     scored["genre"] = item.get("genre", SET_METADATA[eset]["genre"])
-    scored["prompt_tokens"] = int(meta.get("prompt_tokens", 0) or 0)
-    scored["completion_tokens"] = int(meta.get("completion_tokens", 0) or 0)
+    scored["prompt_tokens"] = int(meta.get("input_tokens") or meta.get("prompt_tokens") or 0)
+    scored["completion_tokens"] = int(meta.get("output_tokens") or meta.get("completion_tokens") or 0)
     scored["latency_s"] = round(float(lat), 3)
     scored["raw_response"] = raw
     return scored

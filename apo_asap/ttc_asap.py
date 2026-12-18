@@ -174,8 +174,8 @@ def run_r2r_one(
         max_tokens=gen_max_tokens,
         temperature=0.0,
     )
-    gen_in_tok += int(d_meta.get("prompt_tokens", 0) or 0)
-    gen_out_tok += int(d_meta.get("completion_tokens", 0) or 0)
+    gen_in_tok += int(d_meta.get("input_tokens") or d_meta.get("prompt_tokens") or 0)
+    gen_out_tok += int(d_meta.get("output_tokens") or d_meta.get("completion_tokens") or 0)
 
     draft_scored = score_prediction(curr_raw, y_true, eset)
     draft_score_str, draft_reasoning, draft_score_int = _parse_draft_fields(curr_raw, eset)
@@ -205,9 +205,9 @@ def run_r2r_one(
             reasoning_effort=critic_reasoning,
             think_budget=1 if critic_reasoning else 0,
         )
-        crit_in_tok += int(c_meta.get("prompt_tokens", 0) or 0)
-        crit_out_tok += int(c_meta.get("completion_tokens", 0) or 0)
-        crit_r_tok += int(c_meta.get("reasoning_tokens", 0) or 0)
+        crit_in_tok += int(c_meta.get("input_tokens") or c_meta.get("prompt_tokens") or 0)
+        crit_out_tok += int(c_meta.get("output_tokens") or c_meta.get("completion_tokens") or 0)
+        crit_r_tok += int(c_meta.get("reasoning_tokens") or 0)
 
         critic_parsed = _parse_critic_response(c_raw)
         iters_used = it
@@ -243,8 +243,8 @@ def run_r2r_one(
             max_tokens=gen_max_tokens,
             temperature=0.0,
         )
-        gen_in_tok += int(r_meta.get("prompt_tokens", 0) or 0)
-        gen_out_tok += int(r_meta.get("completion_tokens", 0) or 0)
+        gen_in_tok += int(r_meta.get("input_tokens") or r_meta.get("prompt_tokens") or 0)
+        gen_out_tok += int(r_meta.get("output_tokens") or r_meta.get("completion_tokens") or 0)
 
         new_score_str, new_reasoning, new_score_int = _parse_draft_fields(r_raw, eset)
         step_rec["action"] = "REVISED"
@@ -365,8 +365,8 @@ def run_k_sample_one(
             temperature=temperature,
             seed=int(s),
         )
-        in_tok += int(meta.get("prompt_tokens", 0) or 0)
-        out_tok += int(meta.get("completion_tokens", 0) or 0)
+        in_tok += int(meta.get("input_tokens") or meta.get("prompt_tokens") or 0)
+        out_tok += int(meta.get("output_tokens") or meta.get("completion_tokens") or 0)
         sc = score_prediction(raw, y_true, eset)
         sc["essay_id"] = eid
         sc["seed"] = int(s)

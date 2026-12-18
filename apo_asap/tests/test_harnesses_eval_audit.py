@@ -144,7 +144,7 @@ def test_paired_eval_rollout_gate1_and_bootstrap(tmp_path):
 
     def bad_gen(model, prompt, system_prompt="", **kwargs):
         # Score 2 is valid across all 8 sets [2,12]..[0,3], yielding valid_json=1.0 and QWK=0.0
-        return json.dumps({"reasoning": "flat", "score": 2}), 0.01, {"prompt_tokens": 10, "completion_tokens": 5}
+        return json.dumps({"reasoning": "flat", "score": 2}), 0.01, {"input_tokens": 10, "output_tokens": 5}
 
     def good_gen(model, prompt, system_prompt="", **kwargs):
         # Extract target set from prompt just for test mock? Better: look up essay_id from prompt text
@@ -153,14 +153,16 @@ def test_paired_eval_rollout_gate1_and_bootstrap(tmp_path):
                 return (
                     json.dumps({"reasoning": "exact", "score": int(it["score"])}),
                     0.01,
-                    {"prompt_tokens": 10, "completion_tokens": 5},
+                    {"input_tokens": 12, "output_tokens": 6},
                 )
-        return json.dumps({"reasoning": "fallback", "score": 2}), 0.01, {"prompt_tokens": 10, "completion_tokens": 5}
+        return json.dumps({"reasoning": "fallback", "score": 2}), 0.01, {"input_tokens": 12, "output_tokens": 6}
 
     d0 = tmp_path / "l0"
     d3 = tmp_path / "l3"
     s0 = rollout_dataset(items, prompt_path=l0_p, out_dir=d0, workers=1, generate_fn=bad_gen)
     s3 = rollout_dataset(items, prompt_path=l3_p, out_dir=d3, workers=1, generate_fn=good_gen)
+    assert s0["token_totals"]["gen_input_tokens"] > 0
+    assert s3["token_totals"]["gen_input_tokens"] > 0
     assert s3["macro_set_qwk"] > s0["macro_set_qwk"]
 
     gate = check_gate1([d0], [d3], n_boot=200)
