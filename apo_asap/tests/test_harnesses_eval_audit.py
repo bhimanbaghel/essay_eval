@@ -24,6 +24,7 @@ from apo_asap.apo_reasoning_audit_asap import (  # noqa: E402
     classify_gepa_edit,
 )
 from apo_asap.constants import DATA_DIR, PROMPTS_DIR  # noqa: E402
+from apo_asap.generate_study_report import build_report, discover_cell_specs  # noqa: E402
 from apo_asap.gepa_asap.prompt_io import load_seed_prompt_cfg, sanitize_system_with_diagnostics  # noqa: E402
 from apo_asap.llm_client import normalize_reasoning_effort_for_model  # noqa: E402
 from apo_asap.prepare_data import load_jsonl  # noqa: E402
@@ -207,3 +208,35 @@ def test_d16_reasoning_audit_functions():
     assert ra["non_empty_reasoning_count"] == 1
     assert ra["truncated_count"] == 1
     assert ra["backtrack_count"] == 1
+
+
+def test_study_report_builder_synthetic(tmp_path):
+    items = load_jsonl(DATA_DIR / "folds" / "fold0_select.jsonl")
+    l0_p = PROMPTS_DIR / "asap_L0_naive.json"
+    l3_p = PROMPTS_DIR / "asap_L3_expert.json"
+
+    def gen_const(model, prompt, system_prompt="", **kwargs):
+        return json.dumps({"reasoning": "flat", "score": 2}), 0.01, {"input_tokens": 10, "output_tokens": 5}
+
+    def gen_exact(model, prompt, system_prompt="", **kwargs):
+        for it in items:
+            if it["essay"][:40] in prompt:
+                return json.dumps({"reasoning": "ok", "score": int(it["score"])}), 0.01, {"input_tokens": 12, "output_tokens": 6}
+        return json.dumps({"reasoning": "ok", "score": 2}), 0.01, {"input_tokens": 12, "output_tokens": 6}
+
+    for fold in range(4):
+        rollout_dataset(items, prompt_path=l0_p, out_dir=tmp_path / "RB_L0_naive" / f"fold{fold}", fold=fold, workers=1, generate_fn=gen_const)
+        rollout_dataset(items, prompt_path=l3_p, out_dir=tmp_path / "RB_L3_expert" / f"fold{fold}", fold=fold, workers=1, generate_fn=gen_exact)
+
+    specs = discover_cell_specs(tmp_path)
+    assert [s["name"] for s in specs] == ["RB_L0_naive", "RB_L3_expert"]
+    rep = build_report(
+        results_root=tmp_path,
+        out_json=tmp_path / "study_report.json",
+        out_md=tmp_path / "study_summary.md",
+        n_boot=200,
+    )
+    assert rep["n_cells"] == 2
+    md = (tmp_path / "study_summary.md").read_text(encoding="utf-8")
+    assert "RB_L0_naive" in md and "RB_L3_expert" in md
+

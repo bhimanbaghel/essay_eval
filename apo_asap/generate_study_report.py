@@ -123,7 +123,7 @@ def format_markdown_report(comparison: Dict[str, Any], audits: List[Dict[str, An
             f"| {c['name']} | {c['n_essays']} | {p['macro_set_qwk']:.4f} [{ci[0]:.4f}, {ci[1]:.4f}] | "
             f"{c['fold_mean_macro_qwk']:.4f} ± {c['fold_sd_macro_qwk']:.4f} | "
             f"{p['mean_soft_qwk']:.4f} | {100.0 * p['within_band_pass_rate']:.1f}% | "
-            f"{100.0 * p['exact_match_rate']:.1f}% | {p['mean_norm_mae']:.4f} | "
+            f"{100.0 * p['exact_match_rate']:.1f}% | {p['mean_normalized_mae']:.4f} | "
             f"{100.0 * p['invalid_json_rate']:.1f}% | {tk:,} |"
         )
 
@@ -135,8 +135,11 @@ def format_markdown_report(comparison: Dict[str, Any], audits: List[Dict[str, An
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for c in comparison.get("cells", []):
-        ps = c["pooled"].get("per_set_qwk", {})
-        vals = " | ".join(f"{ps.get(str(s), ps.get(s, 0.0)):.3f}" for s in range(1, 9))
+        ps = c["pooled"].get("per_set", {})
+        vals = " | ".join(
+            f"{(ps.get(str(s)) or ps.get(s) or {}).get('qwk', 0.0):.3f}"
+            for s in range(1, 9)
+        )
         lines.append(f"| {c['name']} | {vals} |")
 
     if audits:
