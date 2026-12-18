@@ -4,6 +4,8 @@
 
 GEN_MODEL="${GEN_MODEL:-Qwen3-30B-A3B-Instruct-2507}"
 OPT_MODEL="${OPT_MODEL:-Qwen3.8-27B}"
+GEN_MAX_MODEL_LEN="${GEN_MAX_MODEL_LEN:-24576}"
+OPT_MAX_MODEL_LEN="${OPT_MAX_MODEL_LEN:-32768}"
 GEN_PORT="${GEN_PORT:-$((18000 + ((SLURM_JOB_ID % 5000) * 2)))}"
 OPT_PORT="${OPT_PORT:-$((GEN_PORT + 1))}"
 
@@ -29,7 +31,7 @@ export LD_LIBRARY_PATH="$(python -c 'import nvidia.nvjitlink; print(nvidia.nvjit
   vllm serve "${GEN_PATH}" \
     --served-model-name "${GEN_MODEL}" \
     --dtype auto \
-    --max-model-len 32768 \
+    --max-model-len "${GEN_MAX_MODEL_LEN}" \
     --tensor-parallel-size 1 \
     --gpu-memory-utilization 0.90 \
     --generation-config vllm \
@@ -46,7 +48,7 @@ else
     vllm serve "${OPT_PATH}" \
       --served-model-name "${OPT_MODEL}" \
       --dtype bfloat16 \
-      --max-model-len 49152 \
+      --max-model-len "${OPT_MAX_MODEL_LEN}" \
       --max-num-seqs 8 \
       --tensor-parallel-size 1 \
       --gpu-memory-utilization 0.90 \
