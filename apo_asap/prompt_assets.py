@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional
 from apo_asap.constants import ESSAY_EVAL_ROOT, PROMPTS_DIR, SET_METADATA
 
 if str(ESSAY_EVAL_ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ESSAY_EVAL_ROOT / "src"))
+    sys.path.append(str(ESSAY_EVAL_ROOT / "src"))
 
 
 @lru_cache(maxsize=1)

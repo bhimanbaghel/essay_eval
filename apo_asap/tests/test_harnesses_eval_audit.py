@@ -210,6 +210,16 @@ def test_d16_reasoning_audit_functions():
     assert ra["backtrack_count"] == 1
 
 
+def test_ace_patch_prompts_resolves_ace_utils():
+    from apo_asap.ace_asap.run_train import _patch_ace_prompts
+
+    _patch_ace_prompts()
+    import utils as ace_utils
+
+    assert "ace-framework" in str(getattr(ace_utils, "__file__", ""))
+    assert ace_utils.get_section_slug("Scale and Calibration") == "scl"
+
+
 def test_study_report_builder_synthetic(tmp_path):
     items = load_jsonl(DATA_DIR / "folds" / "fold0_select.jsonl")
     l0_p = PROMPTS_DIR / "asap_L0_naive.json"

@@ -92,6 +92,9 @@ def _install_offline_tiktoken_fallback() -> None:
 
 def _patch_ace_prompts() -> None:
     """Replace GEAR ReAct prompts with ASAP templates in ace-framework modules."""
+    if ACE_FRAMEWORK in sys.path:
+        sys.path.remove(ACE_FRAMEWORK)
+    sys.path.insert(0, ACE_FRAMEWORK)
     _install_offline_tiktoken_fallback()
     from apo_asap.ace_asap.prompts import (
         ASAP_SECTION_SLUGS,
