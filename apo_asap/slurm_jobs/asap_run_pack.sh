@@ -151,6 +151,28 @@ case "${PACK}" in
       done
     done
     ;;
+  r2r_fold1_and_exp2a_ace_bpf)
+    if [ ! -f "${APO_ASAP_DIR}/results/R2R_L3/fold1/summary.json" ]; then
+      python "${APO_ASAP_DIR}/ttc_asap.py" r2r \
+        --data "${APO_ASAP_DIR}/data/folds/fold1_test.jsonl" \
+        --out-dir "${APO_ASAP_DIR}/results/R2R_L3/fold1" \
+        --gen-model "${GEN_MODEL}" --gen-port "${GEN_PORT}" \
+        --critic-model "${OPT_MODEL}" --critic-port "${OPT_PORT}" \
+        --critic-reasoning medium --max-iterations 3 --workers 4
+    fi
+    for RUNG in L1_defs L3_expert; do
+      for FOLD in 0 1; do
+        run_one_task "ACE" "${RUNG}" "${FOLD}" "binary_pass_fail" "${OPT_MODEL}" "high" "exp2a_binary_pass_fail_ACE_${RUNG}"
+      done
+    done
+    ;;
+  exp2a_ace_full)
+    for RUNG in L1_defs L3_expert; do
+      for FOLD in 0 1; do
+        run_one_task "ACE" "${RUNG}" "${FOLD}" "full_rationale" "${OPT_MODEL}" "high" "exp2a_full_rationale_ACE_${RUNG}"
+      done
+    done
+    ;;
   *)
     echo "Unknown PACK=${PACK}" >&2
     exit 1
