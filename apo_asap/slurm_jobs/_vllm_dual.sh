@@ -1,0 +1,92 @@
+# shellcheck shell=bash
+# Launch local vLLM server(s) on Pitt CRC 2-GPU nodes (GPU 0: GEN_MODEL, GPU 1: OPT_MODEL).
+# If OPT_MODEL == GEN_MODEL, serves one instance on GPU 0 and aliases OPT_PORT=GEN_PORT.
+
+GEN_MODEL="${GEN_MODEL:-Qwen3-30B-A3B-Instruct-2507}"
+OPT_MODEL="${OPT_MODEL:-Qwen3.8-27B}"
+GEN_PORT="${GEN_PORT:-$((18000 + ((SLURM_JOB_ID % 5000) * 2)))}"
+OPT_PORT="${OPT_PORT:-$((GEN_PORT + 1))}"
+
+GEN_PATH="${MODEL_DIR}/${GEN_MODEL}"
+OPT_PATH="${MODEL_DIR}/${OPT_MODEL}"
+
+[ -f "${GEN_PATH}/config.json" ] || { echo "Missing GEN weights: ${GEN_PATH}" >&2; exit 1; }
+[ -f "${OPT_PATH}/config.json" ] || { echo "Missing OPT weights: ${OPT_PATH}" >&2; exit 1; }
+
+export VLLM_CACHE_ROOT="/scratch/slurm-${SLURM_JOB_ID:-local}/vllm_cache"
+export TORCHINDUCTOR_CACHE_DIR="/scratch/slurm-${SLURM_JOB_ID:-local}/torchinductor"
+export TRITON_CACHE_DIR="/scratch/slurm-${SLURM_JOB_ID:-local}/triton"
+mkdir -p "${VLLM_CACHE_ROOT}" "${TORCHINDUCTOR_CACHE_DIR}" "${TRITON_CACHE_DIR}"
+mkdir -p "${APO_ASAP_DIR}/logs"
+
+cd "${MODEL_DIR}"
+# shellcheck source=/dev/null
+source "${MODEL_DIR}/.venv/bin/activate"
+export LD_LIBRARY_PATH="$(python -c 'import nvidia.nvjitlink; print(nvidia.nvjitlink.__path__[0])')/lib:${LD_LIBRARY_PATH:-}"
+
+(
+  export CUDA_VISIBLE_DEVICES=0
+  vllm serve "${GEN_PATH}" \
+    --served-model-name "${GEN_MODEL}" \
+    --dtype auto \
+    --max-model-len 32768 \
+    --tensor-parallel-size 1 \
+    --gpu-memory-utilization 0.90 \
+    --generation-config vllm \
+    --port "${GEN_PORT}"
+) &
+GEN_PID=$!
+
+OPT_PID=""
+if [ "${OPT_MODEL}" = "${GEN_MODEL}" ]; then
+  OPT_PORT="${GEN_PORT}"
+else
+  (
+    export CUDA_VISIBLE_DEVICES=1
+    vllm serve "${OPT_PATH}" \
+      --served-model-name "${OPT_MODEL}" \
+      --dtype bfloat16 \
+      --max-model-len 49152 \
+      --max-num-seqs 8 \
+      --tensor-parallel-size 1 \
+      --gpu-memory-utilization 0.90 \
+      --enforce-eager \
+      --reasoning-parser qwen3 \
+      --enable-prefix-caching \
+      --port "${OPT_PORT}"
+  ) &
+  OPT_PID=$!
+fi
+
+cleanup_vllm() {
+  kill "${GEN_PID}" 2>/dev/null || true
+  if [ -n "${OPT_PID}" ]; then
+    kill "${OPT_PID}" 2>/dev/null || true
+  fi
+}
+trap cleanup_vllm EXIT
+
+wait_ready() {
+  local port="$1" name="$2" pid="$3"
+  for _ in $(seq 1 180); do
+    if curl -fsS "http://localhost:${port}/v1/models" 2>/dev/null | \
+        "${APO_VENV}/bin/python" -c 'import json,sys; ids=[x.get("id") for x in json.load(sys.stdin).get("data",[])]; sys.exit(0 if sys.argv[1] in ids else 1)' "${name}" 2>/dev/null; then
+      echo "Ready: ${name} on :${port}"
+      return 0
+    fi
+    kill -0 "${pid}" 2>/dev/null || { echo "vLLM died for ${name}" >&2; return 1; }
+    sleep 5
+  done
+  echo "Timeout waiting for ${name}" >&2
+  return 1
+}
+
+wait_ready "${GEN_PORT}" "${GEN_MODEL}" "${GEN_PID}"
+if [ -n "${OPT_PID}" ]; then
+  wait_ready "${OPT_PORT}" "${OPT_MODEL}" "${OPT_PID}"
+fi
+
+deactivate 2>/dev/null || true
+cd "${APO_ASAP_DIR}"
+# shellcheck source=/dev/null
+source "${APO_VENV}/bin/activate"
