@@ -1,0 +1,207 @@
+"""Tests for GEPA/ACE prompt sanitization, DataProcessor, TTC/R2R, Gate 1, bootstrap CIs, and D16 audit."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ESSAY_EVAL_ROOT = Path(__file__).resolve().parents[2]
+if str(ESSAY_EVAL_ROOT) not in sys.path:
+    sys.path.insert(0, str(ESSAY_EVAL_ROOT))
+
+from apo_asap.ace_asap.data_processor import AsapDataProcessor  # noqa: E402
+from apo_asap.ace_asap.playbook_inject import materialize_ace_prompt  # noqa: E402
+from apo_asap.apo_paired_eval_asap import (  # noqa: E402
+    check_gate1,
+    paired_stratified_bootstrap_delta,
+    rollout_dataset,
+    stratified_bootstrap_ci,
+)
+from apo_asap.apo_reasoning_audit_asap import (  # noqa: E402
+    audit_playbook,
+    audit_reasoning_records,
+    classify_gepa_edit,
+)
+from apo_asap.constants import DATA_DIR, PROMPTS_DIR  # noqa: E402
+from apo_asap.gepa_asap.prompt_io import load_seed_prompt_cfg, sanitize_system_with_diagnostics  # noqa: E402
+from apo_asap.llm_client import normalize_reasoning_effort_for_model  # noqa: E402
+from apo_asap.prepare_data import load_jsonl  # noqa: E402
+from apo_asap.prompt_assets import format_asap_messages  # noqa: E402
+from apo_asap.ttc_asap import run_k_sample_one, run_r2r_one  # noqa: E402
+
+
+def test_reasoning_effort_normalization_qwen38():
+    assert normalize_reasoning_effort_for_model("Qwen3.8-27B", "high") == "medium"
+    assert normalize_reasoning_effort_for_model("Qwen3.8-27B", "low") == "low"
+    assert normalize_reasoning_effort_for_model("Qwen3-30B-A3B-Instruct-2507", "") == ""
+
+
+def test_gepa_prompt_sanitization_strips_placeholders_and_restores_short():
+    seed = {"system": "You are an expert essay scorer across Sets 1-8. Return valid JSON."}
+    cleaned, diag = sanitize_system_with_diagnostics(
+        {"system": "Bad line with {essay}\nGood instruction that stays intact across sets."},
+        seed_candidate=seed,
+    )
+    assert "{essay}" not in cleaned["system"]
+    assert "{essay}" in diag["stripped_placeholders"]
+    assert not diag["restored_seed"]
+
+    cleaned2, diag2 = sanitize_system_with_diagnostics({"system": "too short"}, seed_candidate=seed)
+    assert diag2["restored_seed"] is True
+    assert cleaned2["system"] == seed["system"]
+
+
+def test_ace_playbook_inject_and_data_processor(tmp_path):
+    seed_p = PROMPTS_DIR / "asap_L1_defs.json"
+    out_p = tmp_path / "ace_l1.json"
+    pb = "## SCALE & CALIBRATION\n[scl-00001] helpful=2 harmful=0 :: Do not inflate score for length alone."
+    materialize_ace_prompt(seed_p, pb, out_p)
+
+    cfg = json.loads(out_p.read_text(encoding="utf-8"))
+    assert "ace" in cfg["version"].lower()
+    items = load_jsonl(DATA_DIR / "folds" / "smoke_select8.jsonl")
+    sys_p, usr_p = format_asap_messages(cfg, items[0])
+    assert "[scl-00001]" in usr_p
+    assert "OUTPUT FORMAT (STRICT)" in usr_p
+
+    proc = AsapDataProcessor(seed_cfg=load_seed_prompt_cfg(seed_p), feedback_mode="verdicts_directional")
+    val_items = load_jsonl(DATA_DIR / "folds" / "fold0_select.jsonl")
+    samples = proc.process_task_data(val_items)
+    assert len(samples) == 32
+    preds = [json.dumps({"reasoning": "ok", "score": int(it["score"])}) for it in val_items]
+    gts = [s["target"] for s in samples]
+    assert proc.answer_is_correct(preds[0], gts[0]) is True
+    assert proc.evaluate_accuracy(preds, gts) == 1.0
+
+
+def test_ttc_r2r_and_k_sample_mocked():
+    items = load_jsonl(DATA_DIR / "folds" / "smoke_select8.jsonl")
+    item = items[0]
+    y_true = int(item["score"])
+
+    draft_cfg = json.loads((PROMPTS_DIR / "asap_L3_expert.json").read_text(encoding="utf-8"))
+    critic_cfg = json.loads((PROMPTS_DIR / "asap_r2r_critic.json").read_text(encoding="utf-8"))
+    refiner_cfg = json.loads((PROMPTS_DIR / "asap_r2r_refiner.json").read_text(encoding="utf-8"))
+
+    calls = {"n": 0}
+
+    def mock_pass(model, prompt, system_prompt="", **kwargs):
+        calls["n"] += 1
+        if "SENIOR PSYCHOMETRIC" in system_prompt.upper():
+            return (
+                json.dumps({"verdict": "PASS", "issues": [], "suggested_adjustment": "NONE", "critique": "ok"}),
+                0.01,
+                {"prompt_tokens": 50, "completion_tokens": 20, "reasoning_tokens": 10},
+            )
+        return (
+            json.dumps({"reasoning": "accurate", "score": y_true}),
+            0.01,
+            {"prompt_tokens": 40, "completion_tokens": 15, "reasoning_tokens": 0},
+        )
+
+    res = run_r2r_one(
+        item,
+        draft_cfg=draft_cfg,
+        critic_cfg=critic_cfg,
+        refiner_cfg=refiner_cfg,
+        gen_model="mock-gen",
+        gen_port=8000,
+        gen_host="localhost",
+        critic_model="mock-crit",
+        critic_port=8001,
+        critic_host="localhost",
+        generate_fn=mock_pass,
+    )
+    assert res["iterations_used"] == 1
+    assert res["score_flipped"] is False
+    assert res["accurate_draft_flipped"] is False
+    assert calls["n"] == 2
+
+    def mock_k(model, prompt, system_prompt="", seed=0, **kwargs):
+        offset = (seed % 3) - 1
+        meta_min, meta_max = int(item["r_min"]), int(item["r_max"])
+        sc = max(meta_min, min(meta_max, y_true + offset))
+        return json.dumps({"reasoning": f"s={seed}", "score": sc}), 0.01, {"prompt_tokens": 20, "completion_tokens": 10}
+
+    k_res = run_k_sample_one(
+        item,
+        prompt_cfg=draft_cfg,
+        gen_model="mock-gen",
+        gen_port=8000,
+        gen_host="localhost",
+        k=8,
+        generate_fn=mock_k,
+    )
+    assert k_res["k"] == 8
+    assert k_res["oracle"]["soft_qwk"] == 1.0
+
+
+def test_paired_eval_rollout_gate1_and_bootstrap(tmp_path):
+    items = load_jsonl(DATA_DIR / "folds" / "fold0_select.jsonl")
+    l0_p = PROMPTS_DIR / "asap_L0_naive.json"
+    l3_p = PROMPTS_DIR / "asap_L3_expert.json"
+
+    def bad_gen(model, prompt, system_prompt="", **kwargs):
+        # Score 2 is valid across all 8 sets [2,12]..[0,3], yielding valid_json=1.0 and QWK=0.0
+        return json.dumps({"reasoning": "flat", "score": 2}), 0.01, {"prompt_tokens": 10, "completion_tokens": 5}
+
+    def good_gen(model, prompt, system_prompt="", **kwargs):
+        # Extract target set from prompt just for test mock? Better: look up essay_id from prompt text
+        for it in items:
+            if it["essay"][:40] in prompt:
+                return (
+                    json.dumps({"reasoning": "exact", "score": int(it["score"])}),
+                    0.01,
+                    {"prompt_tokens": 10, "completion_tokens": 5},
+                )
+        return json.dumps({"reasoning": "fallback", "score": 2}), 0.01, {"prompt_tokens": 10, "completion_tokens": 5}
+
+    d0 = tmp_path / "l0"
+    d3 = tmp_path / "l3"
+    s0 = rollout_dataset(items, prompt_path=l0_p, out_dir=d0, workers=1, generate_fn=bad_gen)
+    s3 = rollout_dataset(items, prompt_path=l3_p, out_dir=d3, workers=1, generate_fn=good_gen)
+    assert s3["macro_set_qwk"] > s0["macro_set_qwk"]
+
+    gate = check_gate1([d0], [d3], n_boot=200)
+    assert gate["passed"] is True
+
+    l3_recs = [json.loads(ln) for ln in (d3 / "predictions.jsonl").read_text().splitlines() if ln.strip()]
+    l0_recs = [json.loads(ln) for ln in (d0 / "predictions.jsonl").read_text().splitlines() if ln.strip()]
+    ci = stratified_bootstrap_ci(l3_recs, n_boot=200)
+    assert ci["macro_qwk_ci95"][0] <= ci["macro_qwk_ci95"][1]
+    delta = paired_stratified_bootstrap_delta(l3_recs, l0_recs, n_boot=200)
+    assert delta["delta_macro_qwk"] > 0
+
+
+def test_d16_reasoning_audit_functions():
+    seed_sys = "You are an automated essay scorer. Assign a single integer score in [R_min, R_max] and return JSON."
+    evo_sys = (
+        seed_sys
+        + "\nDo not inflate scores for word count or filler padding, and never penalize @ENTITY tags."
+        + "\nReturn ONLY valid JSON with integer score inside [R_min, R_max]."
+    )
+    edit = classify_gepa_edit(seed_sys, evo_sys)
+    assert edit["is_seed_paraphrase"] is True
+    assert "length_bias_rule" in edit["edit_types"]
+    assert "schema_constraint" in edit["edit_types"]
+
+    pb = (
+        "## SCALE & CALIBRATION\n"
+        "[scl-00001] helpful=3 harmful=0 :: Avoid over-scoring verbose filler essays.\n"
+        "[lng-00002] helpful=2 harmful=1 :: Do not penalize @CAPS/@PERSON redaction tags.\n"
+    )
+    pb_audit = audit_playbook(pb)
+    assert pb_audit["num_bullets"] == 2
+    assert pb_audit["total_helpful_tags"] == 5
+
+    ra = audit_reasoning_records(
+        [
+            {"reasoning_text": "Wait, let me reconsider @CAPS1.", "reasoning_tokens": 120, "finish_reason": "stop", "response": "ok"},
+            {"reasoning_text": "", "reasoning_tokens": 0, "finish_reason": "length", "response": "cut"},
+        ]
+    )
+    assert ra["num_calls"] == 2
+    assert ra["non_empty_reasoning_count"] == 1
+    assert ra["truncated_count"] == 1
+    assert ra["backtrack_count"] == 1
