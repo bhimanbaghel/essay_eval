@@ -59,13 +59,19 @@ else
   CELL_TAG="exp2b_selfrefl_${METHOD}_${RUNG}"
 fi
 
+RUN_DIR="${APO_ASAP_DIR}/results/train/${CELL_TAG}/fold${FOLD}"
+EVAL_OUT="${APO_ASAP_DIR}/results/${CELL_TAG}/fold${FOLD}"
+
+if [ -f "${EVAL_OUT}/_summary.json" ]; then
+  echo "=== ASAP Exp 2 Task ${TID} (${CELL_TAG} | fold=${FOLD}) already complete; skipping ==="
+  exit 0
+fi
+
 source "${SCRIPT_DIR}/_vllm_dual.sh"
 
 SEED_PROMPT="${APO_ASAP_DIR}/prompts/asap_${RUNG}.json"
 TRAIN_DATA="${APO_ASAP_DIR}/data/folds/fold${FOLD}_train.jsonl"
 VAL_DATA="${APO_ASAP_DIR}/data/folds/fold${FOLD}_select.jsonl"
-RUN_DIR="${APO_ASAP_DIR}/results/train/${CELL_TAG}/fold${FOLD}"
-EVAL_OUT="${APO_ASAP_DIR}/results/${CELL_TAG}/fold${FOLD}"
 
 echo "=== ASAP Exp 2 Task ${TID}: ${CELL_TAG} | fold=${FOLD} | OPT=${OPT_MODEL} ==="
 

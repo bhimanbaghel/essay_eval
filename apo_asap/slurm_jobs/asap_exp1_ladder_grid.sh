@@ -36,13 +36,19 @@ FOLD=$((REM % 4))
 METHOD="${METHODS[$METHOD_IDX]}"
 RUNG="${RUNGS[$RUNG_IDX]}"
 
+RUN_DIR="${APO_ASAP_DIR}/results/train/${METHOD}_${RUNG}/fold${FOLD}"
+EVAL_OUT="${APO_ASAP_DIR}/results/${METHOD}_${RUNG}/fold${FOLD}"
+
+if [ -f "${EVAL_OUT}/_summary.json" ]; then
+  echo "=== ASAP Exp 1 Task ${TID} (${METHOD} | ${RUNG} | fold=${FOLD}) already complete; skipping ==="
+  exit 0
+fi
+
 source "${SCRIPT_DIR}/_vllm_dual.sh"
 
 SEED_PROMPT="${APO_ASAP_DIR}/prompts/asap_${RUNG}.json"
 TRAIN_DATA="${APO_ASAP_DIR}/data/folds/fold${FOLD}_train.jsonl"
 VAL_DATA="${APO_ASAP_DIR}/data/folds/fold${FOLD}_select.jsonl"
-RUN_DIR="${APO_ASAP_DIR}/results/train/${METHOD}_${RUNG}/fold${FOLD}"
-EVAL_OUT="${APO_ASAP_DIR}/results/${METHOD}_${RUNG}/fold${FOLD}"
 
 echo "=== ASAP Exp 1 Task ${TID}: ${METHOD} | ${RUNG} | fold=${FOLD} ==="
 

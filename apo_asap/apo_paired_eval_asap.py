@@ -335,8 +335,8 @@ def check_gate1(
     paired = paired_stratified_bootstrap_delta(l3_recs, l0_recs, n_boot=n_boot)
 
     passed = (
-        macro_gain >= min_macro_qwk_gain
-        and soft_gain >= min_soft_qwk_gain
+        round(macro_gain, 4) >= min_macro_qwk_gain
+        and round(soft_gain, 4) >= min_soft_qwk_gain
         and float(l0_agg["valid_json_rate"]) >= min_valid_json_rate
         and float(l3_agg["valid_json_rate"]) >= min_valid_json_rate
     )

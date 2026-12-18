@@ -111,4 +111,14 @@ if [ "${MODE}" = "gates" ] || [ "${MODE}" = "all" ]; then
     --critic-reasoning medium --max-iterations 3 --workers 4 --enforce-gate2
 fi
 
+if [ "${MODE}" = "gate2" ]; then
+  echo "=== [Gate 2] R2R(L3) critic calibration check on Fold 0 ==="
+  python "${APO_ASAP_DIR}/ttc_asap.py" r2r \
+    --data "${APO_ASAP_DIR}/data/folds/fold0_test.jsonl" \
+    --out-dir "${APO_ASAP_DIR}/results/R2R_L3/fold0" \
+    --gen-model "${GEN_MODEL}" --gen-port "${GEN_PORT}" \
+    --critic-model "${OPT_MODEL}" --critic-port "${OPT_PORT}" \
+    --critic-reasoning medium --max-iterations 3 --workers 4 --enforce-gate2
+fi
+
 echo "=== Phase-0 Gates COMPLETE ==="
