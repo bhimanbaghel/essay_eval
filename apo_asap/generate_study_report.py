@@ -68,11 +68,11 @@ def discover_cell_specs(results_root: Path = RESULTS_DIR) -> List[Dict[str, Any]
             _add_if_present(f"KSample8_{tag}_{rung}", f"KSample8_{rung}", f4, k_agg=agg_key)
 
     # Exp 2A: Feedback crossover (Folds 0 & 1, apples-to-apples N=128)
-    for rung in ("L1_defs", "L3_expert"):
+    for rung in ("L0_naive", "L1_defs", "L3_expert"):
         _add_if_present(f"exp2_f01_RB_{rung}", f"RB_{rung}", f2)
     for fb in ("binary_pass_fail", "verdicts_directional", "full_rationale"):
         for method in ("GEPA", "ACE"):
-            for rung in ("L1_defs", "L3_expert"):
+            for rung in ("L0_naive", "L1_defs", "L3_expert"):
                 if fb == "verdicts_directional":
                     tag = f"exp2a_verdicts_directional_{method}_{rung}"
                     _add_if_present(tag, f"{method}_{rung}", f2, train_rel=f"{method}_{rung}")

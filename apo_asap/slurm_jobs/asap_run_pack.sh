@@ -173,6 +173,20 @@ case "${PACK}" in
       done
     done
     ;;
+  exp2a_gepa_l0)
+    for FB in binary_pass_fail full_rationale; do
+      for FOLD in 0 1; do
+        run_one_task "GEPA" "L0_naive" "${FOLD}" "${FB}" "${OPT_MODEL}" "high" "exp2a_${FB}_GEPA_L0_naive"
+      done
+    done
+    ;;
+  exp2a_ace_l0)
+    for FB in binary_pass_fail full_rationale; do
+      for FOLD in 0 1; do
+        run_one_task "ACE" "L0_naive" "${FOLD}" "${FB}" "${OPT_MODEL}" "high" "exp2a_${FB}_ACE_L0_naive"
+      done
+    done
+    ;;
   *)
     echo "Unknown PACK=${PACK}" >&2
     exit 1
