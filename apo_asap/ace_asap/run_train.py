@@ -176,12 +176,14 @@ def patch_ace_timed_llm_call(
         start_time = time.time()
         prompt_time = time.time()
         is_rc = role in ("reflector", "curator")
-        max_retries = min(max(int(retries_on_timeout), 1), 6)
+        max_retries = min(max(int(retries_on_timeout), 1), 4)
         req_max_tokens = int(max_tokens or 4096)
         if not is_rc:
             req_max_tokens = min(req_max_tokens, 2048)
         ctx_shrinks = 0
         retry_idx = 0
+        rc_thinking_override: Optional[bool] = None
+        rc_reasoning_override: Optional[str] = None
 
         while retry_idx < max_retries + ctx_shrinks:
             try:
@@ -204,11 +206,13 @@ def patch_ace_timed_llm_call(
 
                 eff_reasoning = ""
                 if is_rc and rc_reasoning:
-                    eff_reasoning = normalize_reasoning_effort_for_model(model, rc_reasoning)
+                    use_thinking = True if rc_thinking_override is None else rc_thinking_override
+                    target_effort = rc_reasoning if rc_reasoning_override is None else rc_reasoning_override
+                    eff_reasoning = normalize_reasoning_effort_for_model(model, target_effort) if use_thinking else ""
                     api_params["extra_body"] = {
-                        "chat_template_kwargs": {"enable_thinking": True}
+                        "chat_template_kwargs": {"enable_thinking": use_thinking}
                     }
-                    if eff_reasoning and eff_reasoning != "xhigh":
+                    if use_thinking and eff_reasoning and eff_reasoning != "xhigh":
                         api_params["reasoning_effort"] = eff_reasoning
 
                 call_start = time.time()
@@ -222,7 +226,15 @@ def patch_ace_timed_llm_call(
                 message = choice.message
                 raw_content = getattr(message, "content", None)
                 if raw_content is None:
-                    raise RuntimeError("API returned None content")
+                    fin_reason = getattr(choice, "finish_reason", None)
+                    if is_rc and fin_reason == "length":
+                        if ctx_shrinks == 0 and req_max_tokens < 12288:
+                            req_max_tokens = 12288
+                        elif rc_reasoning_override is None and rc_thinking_override is None:
+                            rc_reasoning_override = "low"
+                        else:
+                            rc_thinking_override = False
+                    raise RuntimeError(f"API returned None content (finish_reason={fin_reason})")
 
                 usage = getattr(response, "usage", None)
                 reasoning_text, reasoning_tokens, clean_content = extract_reasoning_and_content(
@@ -500,7 +512,7 @@ def main() -> None:
     )
     ace.playbook = ASAP_EMPTY_PLAYBOOK
     ace.best_playbook = ASAP_EMPTY_PLAYBOOK
-    rc_max = min(max(int(args.max_tokens), 8192), 16384)
+    rc_max = min(max(int(args.max_tokens), 12288), 16384)
     ace.reflector.max_tokens = rc_max
     ace.curator.max_tokens = rc_max
     _patch_reflector_feedback(ace, processor)
