@@ -239,14 +239,97 @@ def test_study_report_builder_synthetic(tmp_path):
         rollout_dataset(items, prompt_path=l3_p, out_dir=tmp_path / "RB_L3_expert" / f"fold{fold}", fold=fold, workers=1, generate_fn=gen_exact)
 
     specs = discover_cell_specs(tmp_path)
-    assert [s["name"] for s in specs] == ["RB_L0_naive", "RB_L3_expert"]
+    names = [s["name"] for s in specs]
+    assert "RB_L0_naive" in names and "RB_L3_expert" in names
+    assert "exp2_f01_RB_L3_expert" in names
     rep = build_report(
         results_root=tmp_path,
         out_json=tmp_path / "study_report.json",
         out_md=tmp_path / "study_summary.md",
         n_boot=200,
     )
-    assert rep["n_cells"] == 2
+    assert rep["n_cells"] == len(names)
     md = (tmp_path / "study_summary.md").read_text(encoding="utf-8")
     assert "RB_L0_naive" in md and "RB_L3_expert" in md
+
+
+def test_ace_ctx_shrink_preserves_fit_budget_and_curator_fallback(tmp_path):
+    from types import SimpleNamespace
+    from apo_asap.ace_asap.run_train import patch_ace_timed_llm_call
+    import llm as ace_llm
+
+    patch_ace_timed_llm_call(rc_reasoning="high")
+    seen_max_tokens = []
+
+    class _MockClient:
+        class _Completions:
+            def create(self, **kwargs):
+                seen_max_tokens.append(kwargs.get("max_tokens"))
+                if len(seen_max_tokens) == 1:
+                    raise RuntimeError(
+                        "Error code: 400 - maximum context length is 32768 tokens. "
+                        "However, you requested 32769 tokens (24577 in the messages, 8192 in the completion)."
+                    )
+                msg = SimpleNamespace(content='{"operations": []}', reasoning_content="ok")
+                choice = SimpleNamespace(message=msg, finish_reason="stop")
+                usage = SimpleNamespace(prompt_tokens=24577, completion_tokens=10, completion_tokens_details=None)
+                return SimpleNamespace(choices=[choice], usage=usage)
+
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=self._Completions())
+
+    content, _ = ace_llm.timed_llm_call(
+        _MockClient(),
+        "openai",
+        "Qwen3.8-27B",
+        "prompt",
+        role="curator",
+        call_id="curator_step_9",
+        max_tokens=8192,
+        sleep_seconds=0.01,
+    )
+    assert seen_max_tokens == [8192, 8127]
+    assert content == '{"operations": []}'
+
+    class _NoneClient:
+        class _Completions:
+            def create(self, **kwargs):
+                msg = SimpleNamespace(content=None, reasoning_content="cut off")
+                choice = SimpleNamespace(message=msg, finish_reason="length")
+                return SimpleNamespace(choices=[choice], usage=None)
+
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=self._Completions())
+
+    fallback, _ = ace_llm.timed_llm_call(
+        _NoneClient(),
+        "openai",
+        "Qwen3.8-27B",
+        "prompt",
+        role="curator",
+        call_id="curator_step_10",
+        max_tokens=4096,
+        retries_on_timeout=2,
+        sleep_seconds=0.01,
+    )
+    assert fallback == "INCORRECT_DUE_TO_EMPTY_RESPONSE"
+
+
+def test_report_skips_incomplete_and_discovers_best_l3(tmp_path):
+    from apo_asap.generate_study_report import discover_and_audit_train_runs, discover_cell_specs
+
+    for f in range(4):
+        d = tmp_path / "KSample8_BestL3" / f"fold{f}"
+        d.mkdir(parents=True)
+        (d / "predictions.jsonl").write_text("{}\n", encoding="utf-8")
+
+    names = [s["name"] for s in discover_cell_specs(tmp_path)]
+    assert "KSample8_Median8_BestL3" in names
+    assert "KSample8_Oracle8_BestL3" in names
+
+    # Incomplete train dir (no train_summary.json) and smoke_* should be skipped
+    (tmp_path / "train" / "ACE_L0_naive" / "fold0").mkdir(parents=True)
+    (tmp_path / "train" / "smoke_test" / "fold0").mkdir(parents=True)
+    (tmp_path / "train" / "smoke_test" / "fold0" / "train_summary.json").write_text("{}", encoding="utf-8")
+    assert discover_and_audit_train_runs(tmp_path) == []
 

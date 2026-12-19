@@ -63,16 +63,22 @@ def discover_cell_specs(results_root: Path = RESULTS_DIR) -> List[Dict[str, Any]
 
     # Exp 1: TTC baselines
     _add_if_present("R2R_L3", "R2R_L3", f4, k_agg="final_scored")
-    for rung in ("L3_expert", "L1_defs"):
+    for rung in ("L3_expert", "L1_defs", "BestL3"):
         for agg_key, tag in (("median", "Median8"), ("rounded_mean", "Mean8"), ("oracle", "Oracle8")):
             _add_if_present(f"KSample8_{tag}_{rung}", f"KSample8_{rung}", f4, k_agg=agg_key)
 
-    # Exp 2A: Feedback crossover (Folds 0 & 1)
-    for fb in ("binary_pass_fail", "full_rationale"):
+    # Exp 2A: Feedback crossover (Folds 0 & 1, apples-to-apples N=128)
+    for rung in ("L1_defs", "L3_expert"):
+        _add_if_present(f"exp2_f01_RB_{rung}", f"RB_{rung}", f2)
+    for fb in ("binary_pass_fail", "verdicts_directional", "full_rationale"):
         for method in ("GEPA", "ACE"):
             for rung in ("L1_defs", "L3_expert"):
-                tag = f"exp2a_{fb}_{method}_{rung}"
-                _add_if_present(tag, tag, f2, train_rel=tag)
+                if fb == "verdicts_directional":
+                    tag = f"exp2a_verdicts_directional_{method}_{rung}"
+                    _add_if_present(tag, f"{method}_{rung}", f2, train_rel=f"{method}_{rung}")
+                else:
+                    tag = f"exp2a_{fb}_{method}_{rung}"
+                    _add_if_present(tag, tag, f2, train_rel=tag)
 
     # Exp 2B: Self-reflection (Folds 0 & 1)
     for method in ("GEPA", "ACE"):
@@ -89,7 +95,7 @@ def discover_and_audit_train_runs(results_root: Path = RESULTS_DIR) -> List[Dict
         return []
     audits: List[Dict[str, Any]] = []
     for cell_dir in sorted(train_root.iterdir()):
-        if not cell_dir.is_dir():
+        if not cell_dir.is_dir() or cell_dir.name.startswith((".", "smoke")):
             continue
         seed_guess = None
         for rung in ("L0_naive", "L1_defs", "L2_nodiag", "L3_expert"):
@@ -98,6 +104,8 @@ def discover_and_audit_train_runs(results_root: Path = RESULTS_DIR) -> List[Dict
                 break
         for fold_dir in sorted(cell_dir.glob("fold*")):
             if not fold_dir.is_dir():
+                continue
+            if not (fold_dir / "train_summary.json").is_file():
                 continue
             au = audit_run_dir(fold_dir, seed_prompt_path=seed_guess)
             au["cell"] = cell_dir.name

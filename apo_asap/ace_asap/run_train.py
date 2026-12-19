@@ -302,8 +302,8 @@ def patch_ace_timed_llm_call(
                 if m_ctx and m_inp and ctx_shrinks < 6 and req_max_tokens > 1024:
                     ctx_limit = int(m_ctx.group(1))
                     inp_tokens = int(next(g for g in m_inp.groups() if g is not None))
-                    step_target = max(1024, req_max_tokens // 2) if req_max_tokens > 2048 else req_max_tokens - 1024
-                    shrunk = max(1024, min(step_target, ctx_limit - inp_tokens - 256))
+                    fit_budget = max(1024, ctx_limit - inp_tokens - 64)
+                    shrunk = fit_budget if fit_budget < req_max_tokens else max(1024, req_max_tokens // 2)
                     if shrunk < req_max_tokens:
                         print(
                             f"[{role.upper()}] Shrinking max_tokens {req_max_tokens} -> {shrunk} "
@@ -315,7 +315,7 @@ def patch_ace_timed_llm_call(
                         continue
 
                 if retry_idx + 1 >= max_retries + ctx_shrinks:
-                    if str(call_id).startswith(("train_", "test_")):
+                    if str(call_id).startswith(("train_", "test_")) or role in ("reflector", "curator", "generator"):
                         fallback = "INCORRECT_DUE_TO_EMPTY_RESPONSE"
                         call_info = {
                             "role": role,
