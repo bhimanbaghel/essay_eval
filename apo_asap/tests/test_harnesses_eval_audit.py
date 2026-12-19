@@ -291,6 +291,38 @@ def test_ace_ctx_shrink_preserves_fit_budget_and_curator_fallback(tmp_path):
     assert seen_max_tokens == [8192, 8127]
     assert content == '{"operations": []}'
 
+    gen_seen = []
+
+    class _GenTightClient:
+        class _Completions:
+            def create(self, **kwargs):
+                gen_seen.append(kwargs.get("max_tokens"))
+                if len(gen_seen) == 1:
+                    raise RuntimeError(
+                        "Error code: 400 - maximum context length is 24576 tokens. "
+                        "However, you requested 1024 output tokens and your prompt contains at least 23553 input tokens."
+                    )
+                msg = SimpleNamespace(content='{"reasoning": "ok", "score": 3}', reasoning_content="")
+                choice = SimpleNamespace(message=msg, finish_reason="stop")
+                usage = SimpleNamespace(prompt_tokens=23553, completion_tokens=12, completion_tokens_details=None)
+                return SimpleNamespace(choices=[choice], usage=usage)
+
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=self._Completions())
+
+    gen_out, _ = ace_llm.timed_llm_call(
+        _GenTightClient(),
+        "openai",
+        "Qwen3-30B-A3B-Instruct-2507",
+        "prompt",
+        role="generator",
+        call_id="train_e_4_s_40",
+        max_tokens=2048,
+        sleep_seconds=0.01,
+    )
+    assert gen_seen == [2048, 959]
+    assert '"score": 3' in gen_out
+
     class _NoneClient:
         class _Completions:
             def create(self, **kwargs):

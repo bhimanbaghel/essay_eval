@@ -299,11 +299,12 @@ def patch_ace_timed_llm_call(
                     r"(?:(\d+) in the messages|has (\d+) input tokens|contains at least (\d+) input tokens)",
                     err_str,
                 )
-                if m_ctx and m_inp and ctx_shrinks < 6 and req_max_tokens > 1024:
+                min_floor = 256 if not is_rc else 1024
+                if m_ctx and m_inp and ctx_shrinks < 6 and req_max_tokens > min_floor:
                     ctx_limit = int(m_ctx.group(1))
                     inp_tokens = int(next(g for g in m_inp.groups() if g is not None))
-                    fit_budget = max(1024, ctx_limit - inp_tokens - 64)
-                    shrunk = fit_budget if fit_budget < req_max_tokens else max(1024, req_max_tokens // 2)
+                    fit_budget = max(min_floor, ctx_limit - inp_tokens - 64)
+                    shrunk = fit_budget if fit_budget < req_max_tokens else max(min_floor, req_max_tokens // 2)
                     if shrunk < req_max_tokens:
                         print(
                             f"[{role.upper()}] Shrinking max_tokens {req_max_tokens} -> {shrunk} "
