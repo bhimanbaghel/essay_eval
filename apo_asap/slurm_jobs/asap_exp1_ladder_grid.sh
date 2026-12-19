@@ -14,7 +14,6 @@
 #SBATCH --gres=gpu:2
 #SBATCH --cluster=gpu
 #SBATCH --partition=rtx6k
-#SBATCH --exclude=gpu-n74,gpu-n80
 #SBATCH --array=0-31
 
 set -euo pipefail
