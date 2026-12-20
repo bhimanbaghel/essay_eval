@@ -312,6 +312,41 @@ def format_markdown_report(
         )
         lines.append(f"| {c['name']} | {vals} |")
 
+    paired_cells = [
+        c for c in comparison.get("cells", []) if c.get("delta_vs_L0") or c.get("delta_vs_L3")
+    ]
+    if paired_cells:
+        n_boot = next(
+            (c.get("bootstrap", {}).get("n_boot") for c in comparison.get("cells", []) if c.get("bootstrap")),
+            None,
+        )
+        boot_note = f", {n_boot:,} bootstrap resamples" if isinstance(n_boot, int) else ""
+
+        def fmt_delta(delta: Dict[str, Any] | None) -> str:
+            if not delta or delta.get("delta_macro_qwk") is None:
+                return "—"
+            ci = delta.get("ci95") or [None, None]
+            p = delta.get("p_two_sided")
+            p_s = f"{p:.4f}" if isinstance(p, (int, float)) else "—"
+            return (
+                f"{delta['delta_macro_qwk']:+.4f} [{ci[0]:.4f}, {ci[1]:.4f}], p={p_s}, "
+                f"n={delta.get('n_paired')}"
+            )
+
+        lines.extend([
+            "",
+            f"## Paired Macro-QWK Differences (set-stratified bootstrap 95% CI{boot_note})",
+            "",
+            "Each difference is the cell's macro QWK minus the baseline's macro QWK on the essays shared by both.",
+            "",
+            "| Cell | Δ vs RB_L0_naive (95% CI) | Δ vs RB_L3_expert (95% CI) |",
+            "|---|---|---|",
+        ])
+        for c in paired_cells:
+            lines.append(
+                f"| {c['name']} | {fmt_delta(c.get('delta_vs_L0'))} | {fmt_delta(c.get('delta_vs_L3'))} |"
+            )
+
     if audits:
         lines.extend([
             "",
