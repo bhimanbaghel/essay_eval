@@ -310,6 +310,48 @@ def test_final_report_lists_missing_required_cells(tmp_path):
     assert missing_requirements(tmp_path, expected) == []
 
 
+def test_interim_report_marks_missing_results_and_lists_gates(tmp_path):
+    from apo_asap.generate_study_report import build_report
+
+    gates = tmp_path / "gates"
+    gates.mkdir()
+    (gates / "gate1_rb_l3_vs_l0.json").write_text(
+        json.dumps({"passed": True, "macro_qwk_gain": 0.1909, "soft_qwk_gain": 0.03}),
+        encoding="utf-8",
+    )
+    rep = build_report(
+        results_root=tmp_path,
+        out_json=tmp_path / "study_report.json",
+        out_md=tmp_path / "study_summary.md",
+        n_boot=20,
+    )
+    md = (tmp_path / "study_summary.md").read_text(encoding="utf-8")
+    assert rep["complete"] is False
+    assert "Interim report: required results are still missing." in md
+    assert "- Gate 2 on fold 0 select" in md
+    assert "| Gate 1: RB ladder progression | Passed |" in md
+    assert "| Gate 2: R2R(L3) critic on fold 0 select | Missing |" in md
+
+    gate2 = gates / "gate2_r2r_fold0_select"
+    gate2.mkdir()
+    (gate2 / "summary.json").write_text(
+        json.dumps(
+            {
+                "n": 32,
+                "macro_qwk_delta_vs_draft": -0.01,
+                "accurate_draft_fp_flip_rate": 0.2,
+                "gate2_pass": False,
+            }
+        ),
+        encoding="utf-8",
+    )
+    rep = build_report(results_root=tmp_path, out_md=tmp_path / "study_summary.md", n_boot=20)
+    md = (tmp_path / "study_summary.md").read_text(encoding="utf-8")
+    assert rep["phase0_gates"]["gate2"]["passed"] is False
+    assert "| Gate 2: R2R(L3) critic on fold 0 select | Failed |" in md
+    assert "false-positive score-flip rate 20.0%" in md
+
+
 def test_ace_patch_prompts_resolves_ace_utils():
     from apo_asap.ace_asap.run_train import _patch_ace_prompts
 

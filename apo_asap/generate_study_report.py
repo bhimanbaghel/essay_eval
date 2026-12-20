@@ -159,15 +159,115 @@ def discover_and_audit_train_runs(results_root: Path = RESULTS_DIR) -> List[Dict
     return audits
 
 
-def format_markdown_report(comparison: Dict[str, Any], audits: List[Dict[str, Any]]) -> str:
+def _read_json(path: Path) -> Dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _template_text(value: Any) -> str:
+    if isinstance(value, list):
+        return "\n".join(str(item) for item in value)
+    return str(value or "")
+
+
+def collect_phase0_gates(results_root: Path) -> Dict[str, Any]:
+    """Collect saved Phase-0 gate outcomes for the study report."""
+    gates: Dict[str, Any] = {}
+
+    gate1 = _read_json(results_root / "gates" / "gate1_rb_l3_vs_l0.json")
+    if gate1 is not None:
+        gates["gate1"] = {
+            "available": True,
+            "passed": bool(gate1.get("passed")),
+            "macro_qwk_gain": gate1.get("macro_qwk_gain"),
+            "soft_qwk_gain": gate1.get("soft_qwk_gain"),
+        }
+    else:
+        gates["gate1"] = {"available": False}
+
+    gate2 = _read_json(results_root / "gates" / "gate2_r2r_fold0_select" / "summary.json")
+    if gate2 is not None:
+        gates["gate2"] = {
+            "available": True,
+            "passed": bool(gate2.get("gate2_pass")),
+            "n": gate2.get("n"),
+            "macro_qwk_delta_vs_draft": gate2.get("macro_qwk_delta_vs_draft"),
+            "accurate_draft_fp_flip_rate": gate2.get("accurate_draft_fp_flip_rate"),
+        }
+    else:
+        gates["gate2"] = {"available": False}
+
+    smoke_root = results_root / "phase0_smoke_4962021"
+    gate3 = _read_json(smoke_root / "gate3_smoke_audit.json")
+    if gate3 is not None and isinstance(gate3.get("audits"), list):
+        runs = []
+        for audit in gate3["audits"]:
+            reasoning = audit.get("reasoning_audit") or {}
+            run_dir = Path(str(audit.get("run_dir", "")))
+            # The recorded path is absolute; fall back to the local smoke directory.
+            local_dir = smoke_root / run_dir.name
+            if not local_dir.is_dir():
+                local_dir = run_dir
+            preserved = None
+            cli = _read_json(local_dir / "cli_args.json") or {}
+            seed = _read_json(Path(str(cli.get("seed_prompt", "")))) if cli.get("seed_prompt") else None
+            best = _read_json(local_dir / "best_prompt.json")
+            if seed is not None and best is not None:
+                seed_lines = [
+                    line for line in _template_text(seed.get("userTemplate")).splitlines() if line.strip()
+                ]
+                best_text = _template_text(best.get("userTemplate"))
+                preserved = all(line in best_text for line in seed_lines)
+            runs.append(
+                {
+                    "kind": audit.get("kind"),
+                    "num_calls": reasoning.get("num_calls", 0),
+                    "non_empty_reasoning_count": reasoning.get("non_empty_reasoning_count", 0),
+                    "truncated_count": reasoning.get("truncated_count", 0),
+                    "seed_user_template_lines_preserved": preserved,
+                }
+            )
+        passed = bool(runs) and all(
+            r["num_calls"] > 0
+            and r["non_empty_reasoning_count"] == r["num_calls"]
+            and r["truncated_count"] == 0
+            and r["seed_user_template_lines_preserved"] is not False
+            for r in runs
+        )
+        gates["gate3"] = {"available": True, "passed": passed, "runs": runs}
+    else:
+        gates["gate3"] = {"available": False}
+    return gates
+
+
+def format_markdown_report(
+    comparison: Dict[str, Any],
+    audits: List[Dict[str, Any]],
+    gates: Dict[str, Any] | None = None,
+    missing: List[str] | None = None,
+) -> str:
     lines: List[str] = [
         "# ASAP Automated Essay Scoring APO Study Report",
         "",
+    ]
+    if missing:
+        lines.extend([
+            "**Interim report: required results are still missing.**",
+            "",
+        ])
+        lines.extend(f"- {name}" for name in missing)
+        lines.append("")
+    lines.extend([
         "## 1. Cross-Method Comparison (Pooled & Fold-Mean Macro-QWK, 95% Set-Stratified Bootstrap CI)",
         "",
         "| Cell | N | Macro-QWK (95% CI) | Fold Mean ± SD | Soft QWK | Within-Band | Exact | NormMAE | Invalid JSON | Total Tokens |",
         "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|",
-    ]
+    ])
     for c in comparison.get("cells", []):
         p = c["pooled"]
         ci = c["bootstrap"]["macro_qwk_ci95"]
@@ -225,6 +325,58 @@ def format_markdown_report(comparison: Dict[str, Any], audits: List[Dict[str, An
                 f"{ra.get('mean_reasoning_tokens', 0.0):.1f} | {detail} |"
             )
 
+    if gates:
+        lines.extend([
+            "",
+            "## 4. Phase-0 Validation Gates",
+            "",
+            "| Gate | Status | Details |",
+            "|---|---|---|",
+        ])
+
+        def status(g: Dict[str, Any]) -> str:
+            if not g.get("available"):
+                return "Missing"
+            return "Passed" if g.get("passed") else "Failed"
+
+        g1 = gates.get("gate1", {})
+        if g1.get("available"):
+            d1 = f"macro QWK gain {g1.get('macro_qwk_gain')}; soft QWK gain {g1.get('soft_qwk_gain')}"
+        else:
+            d1 = "results/gates/gate1_rb_l3_vs_l0.json is absent"
+        lines.append(f"| Gate 1: RB ladder progression | {status(g1)} | {d1} |")
+
+        g2 = gates.get("gate2", {})
+        if g2.get("available"):
+            delta = g2.get("macro_qwk_delta_vs_draft")
+            fp = g2.get("accurate_draft_fp_flip_rate")
+            delta_s = f"{delta:.4f}" if isinstance(delta, (int, float)) else str(delta)
+            fp_s = f"{100.0 * fp:.1f}%" if isinstance(fp, (int, float)) else str(fp)
+            d2 = (
+                f"fold 0 select, N={g2.get('n')}; macro QWK change vs draft {delta_s}; "
+                f"false-positive score-flip rate {fp_s}"
+            )
+        else:
+            d2 = "results/gates/gate2_r2r_fold0_select/summary.json is absent"
+        lines.append(f"| Gate 2: R2R(L3) critic on fold 0 select | {status(g2)} | {d2} |")
+
+        g3 = gates.get("gate3", {})
+        if g3.get("available"):
+            parts = []
+            for r in g3.get("runs", []):
+                preserved = r.get("seed_user_template_lines_preserved")
+                preserved_s = "seed template lines preserved" if preserved else (
+                    "seed template lines changed" if preserved is False else "template preservation not checked"
+                )
+                parts.append(
+                    f"{r.get('kind')}: {r.get('non_empty_reasoning_count')}/{r.get('num_calls')} calls "
+                    f"with nonempty reasoning, {r.get('truncated_count')} truncated, {preserved_s}"
+                )
+            d3 = "; ".join(parts)
+        else:
+            d3 = "Phase-0 smoke audit is absent"
+        lines.append(f"| Gate 3: GEPA and ACE smoke reasoning | {status(g3)} | {d3} |")
+
     return "\n".join(lines) + "\n"
 
 
@@ -247,6 +399,7 @@ def build_report(
         "n_boot": n_boot,
         "complete": not missing,
         "missing_requirements": missing,
+        "phase0_gates": collect_phase0_gates(results_root),
         "comparison": comparison,
         "audits": audits,
     }
@@ -255,7 +408,10 @@ def build_report(
         out_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if out_md:
         out_md.parent.mkdir(parents=True, exist_ok=True)
-        out_md.write_text(format_markdown_report(comparison, audits), encoding="utf-8")
+        out_md.write_text(
+            format_markdown_report(comparison, audits, report["phase0_gates"], missing),
+            encoding="utf-8",
+        )
     return report
 
 
