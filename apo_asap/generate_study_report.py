@@ -180,6 +180,12 @@ def format_markdown_report(comparison: Dict[str, Any], audits: List[Dict[str, An
             elif "ace_playbook_audit" in a:
                 pa = a["ace_playbook_audit"]
                 detail = f"bullets={pa['num_bullets']}, words={pa['total_words']}, helpful={pa['total_helpful_tags']}"
+                cf = a.get("ace_curator_failures") or {}
+                if cf.get("total"):
+                    detail += (
+                        f", skipped curator updates={cf['total']}"
+                        f" (empty={cf.get('empty_response', 0)}, json={cf.get('json_parse_error', 0)})"
+                    )
             lines.append(
                 f"| {a.get('cell', '')} | {a.get('fold', '')} | {a.get('kind', '')} | "
                 f"{ra.get('num_calls', 0)} | {100.0 * ra.get('non_empty_reasoning_rate', 0.0):.1f}% | "

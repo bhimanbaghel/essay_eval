@@ -239,6 +239,32 @@ def _load_records_from_run_dir(run_dir: Path) -> List[Dict[str, Any]]:
     return []
 
 
+def count_curator_failures(run_dir: Path) -> Dict[str, Any]:
+    """Count skipped ACE curator updates in the latest ACE run under a fold directory.
+
+    Earlier attempts left by restarts or preemption stay in older ace_run_* directories,
+    so only the newest one is counted.
+    """
+    runs = sorted(p for p in run_dir.glob("ace_run_*") if p.is_dir())
+    counts = {"empty_response": 0, "json_parse_error": 0, "other": 0, "total": 0}
+    if not runs:
+        return counts
+    latest = runs[-1]
+    failure_file = latest / "detailed_llm_logs" / "curator_failures.txt"
+    counts["ace_run"] = latest.name
+    if not failure_file.is_file():
+        return counts
+    for line in failure_file.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.startswith("Failure Type:"):
+            continue
+        kind = line.split(":", 1)[1].strip()
+        if kind not in ("empty_response", "json_parse_error"):
+            kind = "other"
+        counts[kind] += 1
+        counts["total"] += 1
+    return counts
+
+
 def audit_run_dir(run_dir: Path, *, seed_prompt_path: Optional[Path] = None) -> Dict[str, Any]:
     """Audit a GEPA or ACE training run directory."""
     result: Dict[str, Any] = {"run_dir": str(run_dir)}
@@ -267,6 +293,7 @@ def audit_run_dir(run_dir: Path, *, seed_prompt_path: Optional[Path] = None) -> 
                 {"file": p.name, "words": len(p.read_text(encoding="utf-8").split())}
                 for p in inter
             ]
+        result["ace_curator_failures"] = count_curator_failures(run_dir)
     else:
         result["kind"] = "UNKNOWN"
 

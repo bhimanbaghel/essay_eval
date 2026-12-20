@@ -272,6 +272,27 @@ def test_d16_reasoning_audit_functions():
     assert ra["backtrack_count"] == 1
 
 
+def test_ace_curator_failures_count_latest_run(tmp_path):
+    from apo_asap.apo_reasoning_audit_asap import audit_run_dir
+
+    old = tmp_path / "ace_run_20261218_070408_old" / "detailed_llm_logs"
+    new = tmp_path / "ace_run_20261218_165938_new" / "detailed_llm_logs"
+    old.mkdir(parents=True)
+    new.mkdir(parents=True)
+    (old / "curator_failures.txt").write_text("Failure Type: empty_response\n" * 4, encoding="utf-8")
+    (new / "curator_failures.txt").write_text(
+        "Epoch: 1\nFailure Type: empty_response\n\nFailure Type: json_parse_error\nFailure Type: empty_response\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "best_playbook.txt").write_text("[a-1] helpful=1 harmful=0 :: rule\n", encoding="utf-8")
+    audit = audit_run_dir(tmp_path)
+    failures = audit["ace_curator_failures"]
+    assert failures["ace_run"] == "ace_run_20261218_165938_new"
+    assert failures["total"] == 3
+    assert failures["empty_response"] == 2
+    assert failures["json_parse_error"] == 1
+
+
 def test_ace_patch_prompts_resolves_ace_utils():
     from apo_asap.ace_asap.run_train import _patch_ace_prompts
 
