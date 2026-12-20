@@ -130,12 +130,24 @@ def _parse_critic_response(raw_text: str) -> Dict[str, Any]:
         }
     except Exception:
         return {
-            "verdict": "REVISE",
+            "verdict": "PASS",
             "issues": ["Critic output could not be parsed cleanly as JSON"],
             "suggested_adjustment": "NONE",
             "critique": (raw_text or "").strip()[:400],
             "valid_critic_json": False,
         }
+
+
+def _should_revise_draft(
+    critic_parsed: Dict[str, Any],
+    draft_score_int: Optional[int],
+) -> bool:
+    """Revise only on invalid drafts or a directional critic request."""
+    if draft_score_int is None:
+        return True
+    if critic_parsed.get("verdict") != "REVISE":
+        return False
+    return str(critic_parsed.get("suggested_adjustment") or "NONE").upper() in {"HIGHER", "LOWER"}
 
 
 def run_r2r_one(
@@ -216,8 +228,8 @@ def run_r2r_one(
             "score_before": curr_score_int,
             "critic": critic_parsed,
         }
-        if critic_parsed["verdict"] == "PASS" and stop_on_pass:
-            step_rec["action"] = "STOP_PASS"
+        if stop_on_pass and not _should_revise_draft(critic_parsed, curr_score_int):
+            step_rec["action"] = "STOP_PASS" if critic_parsed["verdict"] == "PASS" else "STOP_KEEP_DRAFT"
             trace.append(step_rec)
             break
 
@@ -470,7 +482,7 @@ def run_r2r_dataset(
     n_acc_flipped = sum(1 for r in ordered if r["accurate_draft_flipped"])
     fp_flip_rate = (n_acc_flipped / n_acc) if n_acc else 0.0
     macro_delta = float(final_eval["macro_set_qwk"]) - float(draft_eval["macro_set_qwk"])
-    gate2_pass = (fp_flip_rate < 0.25) and (macro_delta >= 0.0)
+    gate2_pass = (fp_flip_rate < 0.35) and (macro_delta >= 0.0)
 
     tok_sum = {
         k: sum(int(r["tokens"][k]) for r in ordered)

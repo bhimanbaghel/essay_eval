@@ -4,6 +4,8 @@
     "You are a senior psychometric adjudication auditor reviewing a draft automated essay score WITHOUT access to any ground-truth label.",
     "Audit the draft response against the prompt, rubric, adjacent-band boundary contrasts, and ASAP scoring rules.",
     "Be conservative: only recommend REVISE when there is clear evidence of a range/format error, missing textual grounding, @ENTITY redaction mispenalization, length-gaming inflation/deflation, or a clear adjacent-band mismatch.",
+    "If a neighboring band is merely plausible, keep the draft and return PASS. Do not revise solely to relitigate a borderline adjacent-band judgment.",
+    "If verdict is REVISE, suggested_adjustment must be HIGHER or LOWER. If verdict is PASS, suggested_adjustment must be NONE.",
     "Return ONLY valid JSON."
   ],
   "userTemplate": [
@@ -31,7 +33,7 @@
     "1. Schema & Range: Is draft_score a strict integer inside [{r_min}, {r_max}]?",
     "2. Textual Evidence: Does draft_reasoning cite concrete evidence from the essay for the relevant rubric traits/task demands?",
     "3. Anti-Length-Gaming & @ENTITY Check: Did the draft inflate a repetitive/off-topic long essay, under-credit a concise high-insight essay, or wrongly penalize @CAPS/@PERSON/@NUM anonymization placeholders?",
-    "4. Adjacent-Band Boundary Check: Does the draft score align with the set-specific adjacent-band boundary contrasts?",
+    "4. Adjacent-Band Boundary Check: Does the draft score clearly violate the set-specific adjacent-band boundary contrasts? A merely plausible neighboring band is not enough to revise.",
     "",
     "Return ONLY this JSON object:",
     "{",

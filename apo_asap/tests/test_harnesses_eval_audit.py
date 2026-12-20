@@ -119,6 +119,68 @@ def test_ttc_r2r_and_k_sample_mocked():
     assert res["accurate_draft_flipped"] is False
     assert calls["n"] == 2
 
+    def mock_unparsed_then_pass(model, prompt, system_prompt="", **kwargs):
+        calls["n"] += 1
+        if "SENIOR PSYCHOMETRIC" in system_prompt.upper():
+            return ("not-json critic output", 0.01, {"prompt_tokens": 50, "completion_tokens": 20, "reasoning_tokens": 10})
+        return (
+            json.dumps({"reasoning": "accurate", "score": y_true}),
+            0.01,
+            {"prompt_tokens": 40, "completion_tokens": 15, "reasoning_tokens": 0},
+        )
+
+    calls["n"] = 0
+    keep = run_r2r_one(
+        item,
+        draft_cfg=draft_cfg,
+        critic_cfg=critic_cfg,
+        refiner_cfg=refiner_cfg,
+        gen_model="mock-gen",
+        gen_port=8000,
+        gen_host="localhost",
+        critic_model="mock-crit",
+        critic_port=8001,
+        critic_host="localhost",
+        generate_fn=mock_unparsed_then_pass,
+    )
+    assert keep["iterations_used"] == 1
+    assert keep["score_flipped"] is False
+    assert keep["trace"][0]["action"] == "STOP_PASS"
+    assert calls["n"] == 2
+
+    def mock_revise_none(model, prompt, system_prompt="", **kwargs):
+        calls["n"] += 1
+        if "SENIOR PSYCHOMETRIC" in system_prompt.upper():
+            return (
+                json.dumps({"verdict": "REVISE", "issues": ["borderline"], "suggested_adjustment": "NONE", "critique": "maybe"}),
+                0.01,
+                {"prompt_tokens": 50, "completion_tokens": 20, "reasoning_tokens": 10},
+            )
+        return (
+            json.dumps({"reasoning": "accurate", "score": y_true}),
+            0.01,
+            {"prompt_tokens": 40, "completion_tokens": 15, "reasoning_tokens": 0},
+        )
+
+    calls["n"] = 0
+    nodir = run_r2r_one(
+        item,
+        draft_cfg=draft_cfg,
+        critic_cfg=critic_cfg,
+        refiner_cfg=refiner_cfg,
+        gen_model="mock-gen",
+        gen_port=8000,
+        gen_host="localhost",
+        critic_model="mock-crit",
+        critic_port=8001,
+        critic_host="localhost",
+        generate_fn=mock_revise_none,
+    )
+    assert nodir["iterations_used"] == 1
+    assert nodir["score_flipped"] is False
+    assert nodir["trace"][0]["action"] == "STOP_KEEP_DRAFT"
+    assert calls["n"] == 2
+
     def mock_k(model, prompt, system_prompt="", seed=0, **kwargs):
         offset = (seed % 3) - 1
         meta_min, meta_max = int(item["r_min"]), int(item["r_max"])
