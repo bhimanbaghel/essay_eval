@@ -447,6 +447,33 @@ def test_ace_ctx_shrink_preserves_fit_budget_and_curator_fallback(tmp_path):
     assert len(drift_seen) <= 4
 
 
+def test_select_best_l3_uses_select_scores(tmp_path):
+    from apo_asap.select_best_l3 import choose_best_l3
+
+    for cell, score in (("ACE_L3_expert", 0.80), ("GEPA_L3_expert", 0.70)):
+        for f in range(4):
+            train = tmp_path / "train" / cell / f"fold{f}"
+            train.mkdir(parents=True)
+            (train / "train_summary.json").write_text(
+                json.dumps({"best_select_score": score}), encoding="utf-8"
+            )
+            (train / "best_prompt.json").write_text("{}", encoding="utf-8")
+            ev = tmp_path / cell / f"fold{f}"
+            ev.mkdir(parents=True)
+            (ev / "_summary.json").write_text("{}", encoding="utf-8")
+    selection = choose_best_l3(tmp_path, [0, 1, 2, 3])
+    assert selection["best_cell"] == "ACE_L3_expert"
+    assert selection["mean_select_scores"]["ACE_L3_expert"] == 0.80
+
+    (tmp_path / "ACE_L3_expert" / "fold3" / "_summary.json").unlink()
+    try:
+        choose_best_l3(tmp_path, [0, 1, 2, 3])
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError("Incomplete ACE L3 results must block BestL3 selection")
+
+
 def test_report_skips_incomplete_and_discovers_best_l3(tmp_path):
     from apo_asap.generate_study_report import discover_and_audit_train_runs, discover_cell_specs
 
