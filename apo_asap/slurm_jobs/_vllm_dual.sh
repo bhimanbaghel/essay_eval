@@ -4,16 +4,37 @@
 
 GEN_MODEL="${GEN_MODEL:-Qwen3-30B-A3B-Instruct-2507}"
 OPT_MODEL="${OPT_MODEL:-Qwen3.8-27B}"
-GEN_MAX_MODEL_LEN="${GEN_MAX_MODEL_LEN:-32768}"
-# ACE curator prompts reach about 21k input tokens and request up to 12288 output
-# tokens. At 32768 the request exceeded the context limit, and the curator update
-# was skipped. 65536 leaves room for both, and the optimizer KV cache holds about
-# 297k tokens.
+# Auto-size max-model-len by GPU VRAM so growing ACE playbooks (up to ~30k words by
+# Epoch 5) never overflow GEN (32k) or OPT (65k) while fitting safely on 80G/96G/141G GPUs.
+# Both Qwen3-30B-A3B-Instruct-2507 and Qwen3.8-27B natively support 262144 context tokens.
+_gpu_vram_mb() {
+  local idx="$1"
+  nvidia-smi -i "${idx}" --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | tr -d '[:space:]' || true
+}
+if [ -z "${GEN_MAX_MODEL_LEN:-}" ]; then
+  _g0_mb="$(_gpu_vram_mb 0)"
+  if [[ "${_g0_mb}" =~ ^[0-9]+$ ]] && [ "${_g0_mb}" -ge 90000 ]; then
+    GEN_MAX_MODEL_LEN=98304
+  else
+    GEN_MAX_MODEL_LEN=81920
+  fi
+  echo "GPU 0 VRAM=${_g0_mb:-unknown} MiB: GEN_MAX_MODEL_LEN=${GEN_MAX_MODEL_LEN}" >&2
+fi
 # Enable CUDA graphs for OPT_MODEL on >=90 GiB GPUs (H200/RTX6k) for much higher
 # single-stream decode throughput; fall back to --enforce-eager on 80 GiB A100 or if
 # CUDA graph capture fails during startup.
 OPT_ENFORCE_EAGER="${OPT_ENFORCE_EAGER:-auto}"
-OPT_MAX_MODEL_LEN="${OPT_MAX_MODEL_LEN:-65536}"
+if [ -z "${OPT_MAX_MODEL_LEN:-}" ]; then
+  _g1_mb="$(_gpu_vram_mb 1)"
+  if [[ "${_g1_mb}" =~ ^[0-9]+$ ]] && [ "${_g1_mb}" -ge 120000 ]; then
+    OPT_MAX_MODEL_LEN=98304
+  elif [[ "${_g1_mb}" =~ ^[0-9]+$ ]] && [ "${_g1_mb}" -ge 90000 ]; then
+    OPT_MAX_MODEL_LEN=81920
+  else
+    OPT_MAX_MODEL_LEN=65536
+  fi
+  echo "GPU 1 VRAM=${_g1_mb:-unknown} MiB: OPT_MAX_MODEL_LEN=${OPT_MAX_MODEL_LEN}" >&2
+fi
 GEN_PORT="${GEN_PORT:-$((18000 + ((SLURM_JOB_ID % 5000) * 2)))}"
 OPT_PORT="${OPT_PORT:-$((GEN_PORT + 1))}"
 
