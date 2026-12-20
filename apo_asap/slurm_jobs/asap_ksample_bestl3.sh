@@ -32,6 +32,9 @@ case "${BEST_CELL}" in
     ;;
 esac
 
+mkdir -p "${APO_ASAP_DIR}/results/KSample8_BestL3"
+printf '{"best_cell": "%s"}\n' "${BEST_CELL}" > "${APO_ASAP_DIR}/results/KSample8_BestL3/selection.json"
+
 for FOLD in 0 1 2 3; do
   PROMPT="${APO_ASAP_DIR}/results/train/${BEST_CELL}/fold${FOLD}/best_prompt.json"
   OUT="${APO_ASAP_DIR}/results/KSample8_BestL3/fold${FOLD}"

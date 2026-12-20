@@ -63,9 +63,22 @@ def discover_cell_specs(results_root: Path = RESULTS_DIR) -> List[Dict[str, Any]
 
     # Exp 1: TTC baselines
     _add_if_present("R2R_L3", "R2R_L3", f4, k_agg="final_scored")
+    best_l3_train = ""
+    selection_path = results_root / "KSample8_BestL3" / "selection.json"
+    if selection_path.is_file():
+        selected = str(json.loads(selection_path.read_text(encoding="utf-8")).get("best_cell", ""))
+        if selected in ("ACE_L3_expert", "GEPA_L3_expert"):
+            best_l3_train = selected
+
     for rung in ("L3_expert", "L1_defs", "BestL3"):
         for agg_key, tag in (("median", "Median8"), ("rounded_mean", "Mean8"), ("oracle", "Oracle8")):
-            _add_if_present(f"KSample8_{tag}_{rung}", f"KSample8_{rung}", f4, k_agg=agg_key)
+            _add_if_present(
+                f"KSample8_{tag}_{rung}",
+                f"KSample8_{rung}",
+                f4,
+                k_agg=agg_key,
+                train_rel=best_l3_train if rung == "BestL3" else "",
+            )
 
     # Exp 2A: Feedback crossover (Folds 0 & 1, apples-to-apples N=128)
     for rung in ("L0_naive", "L1_defs", "L3_expert"):

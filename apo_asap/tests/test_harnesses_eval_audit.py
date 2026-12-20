@@ -459,6 +459,20 @@ def test_report_skips_incomplete_and_discovers_best_l3(tmp_path):
     assert "KSample8_Median8_BestL3" in names
     assert "KSample8_Oracle8_BestL3" in names
 
+    (tmp_path / "KSample8_BestL3" / "selection.json").write_text(
+        '{"best_cell": "GEPA_L3_expert"}\n', encoding="utf-8"
+    )
+    for f in range(4):
+        (tmp_path / "train" / "GEPA_L3_expert" / f"fold{f}").mkdir(parents=True)
+    best_specs = {
+        s["name"]: s
+        for s in discover_cell_specs(tmp_path)
+        if s["name"].startswith("KSample8_") and s["name"].endswith("_BestL3")
+    }
+    assert best_specs["KSample8_Median8_BestL3"]["train_dirs"] == [
+        str(tmp_path / "train" / "GEPA_L3_expert" / f"fold{f}") for f in range(4)
+    ]
+
     # Incomplete train dir (no train_summary.json) and smoke_* should be skipped
     (tmp_path / "train" / "ACE_L0_naive" / "fold0").mkdir(parents=True)
     (tmp_path / "train" / "smoke_test" / "fold0").mkdir(parents=True)
