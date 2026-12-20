@@ -309,6 +309,15 @@ def test_final_report_lists_missing_required_cells(tmp_path):
     (gate / "summary.json").write_text("{}", encoding="utf-8")
     assert missing_requirements(tmp_path, expected) == []
 
+    old_r2r = tmp_path / "R2R_L3" / "fold0"
+    old_r2r.mkdir(parents=True)
+    (old_r2r / "summary.json").write_text("{}", encoding="utf-8")
+    assert missing_requirements(tmp_path, expected) == [
+        "R2R_L3 rerun with the conservative critic policy"
+    ]
+    (tmp_path / "R2R_L3_pre_conservative").mkdir()
+    assert missing_requirements(tmp_path, expected) == []
+
 
 def test_interim_report_marks_missing_results_and_lists_gates(tmp_path):
     from apo_asap.generate_study_report import build_report

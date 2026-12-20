@@ -131,6 +131,13 @@ def missing_requirements(results_root: Path, present: List[str]) -> List[str]:
     gate2 = results_root / "gates" / "gate2_r2r_fold0_select" / "summary.json"
     if not gate2.is_file():
         missing.append("Gate 2 on fold 0 select")
+    # The conservative R2R rerun moves the earlier R2R_L3 outputs into this archive
+    # before writing new fold results. Without the archive, any R2R_L3 results still
+    # come from the critic behavior used before that change.
+    r2r_root = results_root / "R2R_L3"
+    archive = results_root / "R2R_L3_pre_conservative"
+    if r2r_root.is_dir() and not archive.is_dir() and any(r2r_root.glob("fold*/summary.json")):
+        missing.append("R2R_L3 rerun with the conservative critic policy")
     return missing
 
 
