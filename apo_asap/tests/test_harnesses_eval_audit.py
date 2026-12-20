@@ -350,7 +350,7 @@ def test_ace_ctx_shrink_preserves_fit_budget_and_curator_fallback(tmp_path):
         max_tokens=8192,
         sleep_seconds=0.01,
     )
-    assert seen_max_tokens == [8192, 8127]
+    assert seen_max_tokens == [8192, 7679]
     assert content == '{"operations": []}'
 
     gen_seen = []
@@ -382,7 +382,7 @@ def test_ace_ctx_shrink_preserves_fit_budget_and_curator_fallback(tmp_path):
         max_tokens=2048,
         sleep_seconds=0.01,
     )
-    assert gen_seen == [2048, 959]
+    assert gen_seen == [2048, 511]
     assert '"score": 3' in gen_out
 
     class _NoneClient:
@@ -407,6 +407,44 @@ def test_ace_ctx_shrink_preserves_fit_budget_and_curator_fallback(tmp_path):
         sleep_seconds=0.01,
     )
     assert fallback == "INCORRECT_DUE_TO_EMPTY_RESPONSE"
+
+    drift_seen = []
+
+    class _DriftingInputClient:
+        class _Completions:
+            def create(self, **kwargs):
+                requested = kwargs.get("max_tokens")
+                drift_seen.append(requested)
+                # Observed curator failures: each retry reported about 65 more input
+                # tokens, leaving the request one token above 32768.
+                reported_input = 20481 + 65 * (len(drift_seen) - 1)
+                if requested + reported_input > 32768:
+                    raise RuntimeError(
+                        "Error code: 400 - This model's maximum context length is 32768 tokens. "
+                        f"However, you requested {requested} output tokens and your prompt contains "
+                        f"at least {reported_input} input tokens, for a total of at least "
+                        f"{requested + reported_input} tokens."
+                    )
+                msg = SimpleNamespace(content='{"operations": []}', reasoning_content="ok")
+                choice = SimpleNamespace(message=msg, finish_reason="stop")
+                usage = SimpleNamespace(prompt_tokens=reported_input, completion_tokens=10, completion_tokens_details=None)
+                return SimpleNamespace(choices=[choice], usage=usage)
+
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=self._Completions())
+
+    drift_out, _ = ace_llm.timed_llm_call(
+        _DriftingInputClient(),
+        "openai",
+        "Qwen3.8-27B",
+        "prompt",
+        role="curator",
+        call_id="curator_step_drift",
+        max_tokens=12288,
+        sleep_seconds=0.01,
+    )
+    assert drift_out == '{"operations": []}'
+    assert len(drift_seen) <= 4
 
 
 def test_report_skips_incomplete_and_discovers_best_l3(tmp_path):
