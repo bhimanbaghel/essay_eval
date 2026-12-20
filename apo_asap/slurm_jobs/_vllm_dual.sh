@@ -5,7 +5,11 @@
 GEN_MODEL="${GEN_MODEL:-Qwen3-30B-A3B-Instruct-2507}"
 OPT_MODEL="${OPT_MODEL:-Qwen3.8-27B}"
 GEN_MAX_MODEL_LEN="${GEN_MAX_MODEL_LEN:-32768}"
-OPT_MAX_MODEL_LEN="${OPT_MAX_MODEL_LEN:-32768}"
+# ACE curator prompts reach about 21k input tokens and request up to 12288 output
+# tokens. At 32768 the request exceeded the context limit, and the curator update
+# was skipped. 65536 leaves room for both, and the optimizer KV cache holds about
+# 297k tokens.
+OPT_MAX_MODEL_LEN="${OPT_MAX_MODEL_LEN:-65536}"
 GEN_PORT="${GEN_PORT:-$((18000 + ((SLURM_JOB_ID % 5000) * 2)))}"
 OPT_PORT="${OPT_PORT:-$((GEN_PORT + 1))}"
 
