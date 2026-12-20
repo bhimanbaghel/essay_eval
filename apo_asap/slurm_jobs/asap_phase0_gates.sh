@@ -2,7 +2,7 @@
 # Phase-0 Gates:
 #   Gate 3 (MODE=smoke or all): 8-essay smoke for ACE + GEPA verifying non-empty <think> & 0 truncations
 #   Gate 1 (MODE=gates or all): RB(L0_naive) vs RB(L3_expert) across all 4 folds (256 essays)
-#   Gate 2 (MODE=gates or all): R2R(L3) critic calibration check on Fold 0 (64 essays)
+#   Gate 2 (MODE=gates or all): R2R(L3) critic calibration check on Fold 0 select (32 essays)
 #SBATCH --account=xli
 #SBATCH --mail-user=bkb45@pitt.edu
 #SBATCH --job-name=asap_p0_gates
@@ -102,20 +102,20 @@ if [ "${MODE}" = "gates" ] || [ "${MODE}" = "all" ]; then
     --l3-dirs "${APO_ASAP_DIR}/results/RB_L3_expert"/fold{0,1,2,3} \
     --out-json "${APO_ASAP_DIR}/results/gates/gate1_rb_l3_vs_l0.json"
 
-  echo "=== [Gate 2] R2R(L3) critic calibration check on Fold 0 ==="
+  echo "=== [Gate 2] R2R(L3) critic calibration check on Fold 0 select ==="
   python "${APO_ASAP_DIR}/ttc_asap.py" r2r \
-    --data "${APO_ASAP_DIR}/data/folds/fold0_test.jsonl" \
-    --out-dir "${APO_ASAP_DIR}/results/R2R_L3/fold0" \
+    --data "${APO_ASAP_DIR}/data/folds/fold0_select.jsonl" \
+    --out-dir "${APO_ASAP_DIR}/results/gates/gate2_r2r_fold0_select" \
     --gen-model "${GEN_MODEL}" --gen-port "${GEN_PORT}" \
     --critic-model "${OPT_MODEL}" --critic-port "${OPT_PORT}" \
     --critic-reasoning medium --max-iterations 3 --workers 4 --enforce-gate2
 fi
 
 if [ "${MODE}" = "gate2" ]; then
-  echo "=== [Gate 2] R2R(L3) critic calibration check on Fold 0 ==="
+  echo "=== [Gate 2] R2R(L3) critic calibration check on Fold 0 select ==="
   python "${APO_ASAP_DIR}/ttc_asap.py" r2r \
-    --data "${APO_ASAP_DIR}/data/folds/fold0_test.jsonl" \
-    --out-dir "${APO_ASAP_DIR}/results/R2R_L3/fold0" \
+    --data "${APO_ASAP_DIR}/data/folds/fold0_select.jsonl" \
+    --out-dir "${APO_ASAP_DIR}/results/gates/gate2_r2r_fold0_select" \
     --gen-model "${GEN_MODEL}" --gen-port "${GEN_PORT}" \
     --critic-model "${OPT_MODEL}" --critic-port "${OPT_PORT}" \
     --critic-reasoning medium --max-iterations 3 --workers 4 --enforce-gate2
