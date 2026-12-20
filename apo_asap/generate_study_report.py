@@ -20,7 +20,7 @@ ESSAY_EVAL_ROOT = APO_ASAP_ROOT.parent
 if str(ESSAY_EVAL_ROOT) not in sys.path:
     sys.path.insert(0, str(ESSAY_EVAL_ROOT))
 
-from apo_asap.apo_paired_eval_asap import compare_cells  # noqa: E402
+from apo_asap.apo_paired_eval_asap import _macro_qwk_from_records, compare_cells, load_cell_records  # noqa: E402
 from apo_asap.apo_reasoning_audit_asap import audit_run_dir  # noqa: E402
 from apo_asap.constants import PROMPTS_DIR, RESULTS_DIR  # noqa: E402
 
@@ -179,6 +179,17 @@ def collect_phase0_gates(results_root: Path) -> Dict[str, Any]:
     """Collect saved Phase-0 gate outcomes for the study report."""
     gates: Dict[str, Any] = {}
 
+    ladder: Dict[str, float] = {}
+    for rung in ("L0_naive", "L1_defs", "L2_nodiag", "L3_expert"):
+        dirs = [results_root / f"RB_{rung}" / f"fold{f}" for f in range(4)]
+        if all((d / "predictions.jsonl").is_file() for d in dirs):
+            records, _ = load_cell_records(dirs)
+            ladder[rung] = float(_macro_qwk_from_records(records)[0])
+    progression = None
+    if len(ladder) == 4:
+        values = [ladder[r] for r in ("L0_naive", "L1_defs", "L2_nodiag", "L3_expert")]
+        progression = all(a <= b for a, b in zip(values, values[1:]))
+
     gate1 = _read_json(results_root / "gates" / "gate1_rb_l3_vs_l0.json")
     if gate1 is not None:
         gates["gate1"] = {
@@ -186,9 +197,15 @@ def collect_phase0_gates(results_root: Path) -> Dict[str, Any]:
             "passed": bool(gate1.get("passed")),
             "macro_qwk_gain": gate1.get("macro_qwk_gain"),
             "soft_qwk_gain": gate1.get("soft_qwk_gain"),
+            "ladder_pooled_macro_qwk": ladder,
+            "ladder_monotonic": progression,
         }
     else:
-        gates["gate1"] = {"available": False}
+        gates["gate1"] = {
+            "available": False,
+            "ladder_pooled_macro_qwk": ladder,
+            "ladder_monotonic": progression,
+        }
 
     gate2 = _read_json(results_root / "gates" / "gate2_r2r_fold0_select" / "summary.json")
     if gate2 is not None:
@@ -344,6 +361,17 @@ def format_markdown_report(
             d1 = f"macro QWK gain {g1.get('macro_qwk_gain')}; soft QWK gain {g1.get('soft_qwk_gain')}"
         else:
             d1 = "results/gates/gate1_rb_l3_vs_l0.json is absent"
+        ladder = g1.get("ladder_pooled_macro_qwk") or {}
+        if ladder:
+            seq = " → ".join(f"{rung.split('_')[0]} {ladder[rung]:.4f}" for rung in ladder)
+            mono = g1.get("ladder_monotonic")
+            if mono is True:
+                seq += "; monotonic"
+            elif mono is False:
+                seq += "; not monotonic"
+            else:
+                seq += "; ladder incomplete"
+            d1 += f"; pooled macro QWK {seq}"
         lines.append(f"| Gate 1: RB ladder progression | {status(g1)} | {d1} |")
 
         g2 = gates.get("gate2", {})
