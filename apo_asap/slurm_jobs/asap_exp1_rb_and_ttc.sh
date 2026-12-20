@@ -4,8 +4,8 @@
 #SBATCH --account=xli
 #SBATCH --mail-user=bkb45@pitt.edu
 #SBATCH --job-name=asap_rb_ttc
-#SBATCH --output=/ix1/xli/bkb45/essay_eval/apo_asap/logs/asap_rb_ttc_%A.out
-#SBATCH --error=/ix1/xli/bkb45/essay_eval/apo_asap/logs/asap_rb_ttc_%A.err
+#SBATCH --output=/vast/xli/bkb45/essay_eval/apo_asap/logs/asap_rb_ttc_%A.out
+#SBATCH --error=/vast/xli/bkb45/essay_eval/apo_asap/logs/asap_rb_ttc_%A.err
 #SBATCH --time=1-12:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
@@ -19,7 +19,7 @@
 set -euo pipefail
 module purge
 
-APO_ASAP_DIR="${APO_ASAP_DIR:-/ix1/xli/bkb45/essay_eval/apo_asap}"
+APO_ASAP_DIR="${APO_ASAP_DIR:-/vast/xli/bkb45/essay_eval/apo_asap}"
 SCRIPT_DIR="${APO_ASAP_DIR}/slurm_jobs"
 source "${SCRIPT_DIR}/_cluster.sh"
 source "${SCRIPT_DIR}/_vllm_dual.sh"

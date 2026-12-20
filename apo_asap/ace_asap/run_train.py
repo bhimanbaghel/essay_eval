@@ -22,7 +22,12 @@ from typing import Any, Dict, List, Optional
 
 APO_ASAP_ROOT = Path(__file__).resolve().parent.parent
 ESSAY_EVAL_ROOT = APO_ASAP_ROOT.parent
-ACE_FRAMEWORK = os.environ.get("ACE_FRAMEWORK", "/ix1/xli/bkb45/GEAR/ace-framework")
+_DEFAULT_ACE_FRAMEWORK = (
+    "/vast/xli/bkb45/ace-framework"
+    if os.path.isdir("/vast/xli/bkb45/ace-framework")
+    else "/ix1/xli/bkb45/GEAR/ace-framework"
+)
+ACE_FRAMEWORK = os.environ.get("ACE_FRAMEWORK", _DEFAULT_ACE_FRAMEWORK)
 
 # ace-framework uses top-level `import utils` (utils.py)
 if str(ESSAY_EVAL_ROOT) in sys.path:

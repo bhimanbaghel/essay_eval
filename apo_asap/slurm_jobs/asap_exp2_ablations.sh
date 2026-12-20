@@ -6,8 +6,8 @@
 #SBATCH --account=xli
 #SBATCH --mail-user=bkb45@pitt.edu
 #SBATCH --job-name=asap_exp2_ablate
-#SBATCH --output=/ix1/xli/bkb45/essay_eval/apo_asap/logs/asap_exp2_%A_%a.out
-#SBATCH --error=/ix1/xli/bkb45/essay_eval/apo_asap/logs/asap_exp2_%A_%a.err
+#SBATCH --output=/vast/xli/bkb45/essay_eval/apo_asap/logs/asap_exp2_%A_%a.out
+#SBATCH --error=/vast/xli/bkb45/essay_eval/apo_asap/logs/asap_exp2_%A_%a.err
 #SBATCH --time=2-00:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
@@ -21,7 +21,7 @@
 set -euo pipefail
 module purge
 
-APO_ASAP_DIR="${APO_ASAP_DIR:-/ix1/xli/bkb45/essay_eval/apo_asap}"
+APO_ASAP_DIR="${APO_ASAP_DIR:-/vast/xli/bkb45/essay_eval/apo_asap}"
 SCRIPT_DIR="${APO_ASAP_DIR}/slurm_jobs"
 source "${SCRIPT_DIR}/_cluster.sh"
 
@@ -82,6 +82,7 @@ if [ "${METHOD}" = "ACE" ]; then
     --gen-model "${GEN_MODEL}" --gen-port "${GEN_PORT}" \
     --rc-model "${OPT_MODEL}" --rc-port "${OPT_PORT}" --rc-reasoning "${OPT_REASONING}" \
     --num-epochs 5 --curator-freq 3 --max-num-rounds 3 --eval-steps 24 --save-steps 24 \
+    --test-workers "${ACE_TEST_WORKERS:-4}" \
     --run-dir "${RUN_DIR}" --task-name "${CELL_TAG}_f${FOLD}"
 else
   python "${APO_ASAP_DIR}/gepa_asap/run_train.py" \

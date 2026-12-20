@@ -9,6 +9,10 @@ GEN_MAX_MODEL_LEN="${GEN_MAX_MODEL_LEN:-32768}"
 # tokens. At 32768 the request exceeded the context limit, and the curator update
 # was skipped. 65536 leaves room for both, and the optimizer KV cache holds about
 # 297k tokens.
+# Enable CUDA graphs for OPT_MODEL on >=90 GiB GPUs (H200/RTX6k) for much higher
+# single-stream decode throughput; fall back to --enforce-eager on 80 GiB A100 or if
+# CUDA graph capture fails during startup.
+OPT_ENFORCE_EAGER="${OPT_ENFORCE_EAGER:-auto}"
 OPT_MAX_MODEL_LEN="${OPT_MAX_MODEL_LEN:-65536}"
 GEN_PORT="${GEN_PORT:-$((18000 + ((SLURM_JOB_ID % 5000) * 2)))}"
 OPT_PORT="${OPT_PORT:-$((GEN_PORT + 1))}"
@@ -30,6 +34,50 @@ cd "${MODEL_DIR}"
 source "${MODEL_DIR}/.venv/bin/activate"
 export LD_LIBRARY_PATH="$(python -c 'import nvidia.nvjitlink; print(nvidia.nvjitlink.__path__[0])')/lib:${LD_LIBRARY_PATH:-}"
 
+_should_use_eager_opt() {
+  case "${OPT_ENFORCE_EAGER}" in
+    1|true|yes) return 0 ;;
+    0|false|no) return 1 ;;
+    auto)
+      local vram_mb
+      vram_mb="$(nvidia-smi -i 1 --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | tr -d '[:space:]' || true)"
+      if [[ "${vram_mb}" =~ ^[0-9]+$ ]] && [ "${vram_mb}" -ge 90000 ]; then
+        echo "GPU 1 VRAM=${vram_mb} MiB >= 90000 MiB: launching OPT_MODEL with CUDA graphs" >&2
+        return 1
+      fi
+      echo "GPU 1 VRAM=${vram_mb:-unknown} MiB: launching OPT_MODEL with --enforce-eager" >&2
+      return 0
+      ;;
+    *)
+      echo "Unknown OPT_ENFORCE_EAGER=${OPT_ENFORCE_EAGER}; defaulting to auto-eager" >&2
+      return 0
+      ;;
+  esac
+}
+
+_start_opt_vllm() {
+  local eager_flag="$1"
+  local -a extra_args=()
+  if [ "${eager_flag}" = "1" ]; then
+    extra_args+=(--enforce-eager)
+  fi
+  (
+    export CUDA_VISIBLE_DEVICES=1
+    vllm serve "${OPT_PATH}" \
+      --served-model-name "${OPT_MODEL}" \
+      --dtype bfloat16 \
+      --max-model-len "${OPT_MAX_MODEL_LEN}" \
+      --max-num-seqs 8 \
+      --tensor-parallel-size 1 \
+      --gpu-memory-utilization 0.90 \
+      "${extra_args[@]}" \
+      --reasoning-parser qwen3 \
+      --enable-prefix-caching \
+      --port "${OPT_PORT}"
+  ) &
+  OPT_PID=$!
+}
+
 (
   export CUDA_VISIBLE_DEVICES=0
   vllm serve "${GEN_PATH}" \
@@ -44,24 +92,14 @@ export LD_LIBRARY_PATH="$(python -c 'import nvidia.nvjitlink; print(nvidia.nvjit
 GEN_PID=$!
 
 OPT_PID=""
+OPT_USED_EAGER=0
 if [ "${OPT_MODEL}" = "${GEN_MODEL}" ]; then
   OPT_PORT="${GEN_PORT}"
 else
-  (
-    export CUDA_VISIBLE_DEVICES=1
-    vllm serve "${OPT_PATH}" \
-      --served-model-name "${OPT_MODEL}" \
-      --dtype bfloat16 \
-      --max-model-len "${OPT_MAX_MODEL_LEN}" \
-      --max-num-seqs 8 \
-      --tensor-parallel-size 1 \
-      --gpu-memory-utilization 0.90 \
-      --enforce-eager \
-      --reasoning-parser qwen3 \
-      --enable-prefix-caching \
-      --port "${OPT_PORT}"
-  ) &
-  OPT_PID=$!
+  if _should_use_eager_opt; then
+    OPT_USED_EAGER=1
+  fi
+  _start_opt_vllm "${OPT_USED_EAGER}"
 fi
 
 cleanup_vllm() {
@@ -89,7 +127,18 @@ wait_ready() {
 
 wait_ready "${GEN_PORT}" "${GEN_MODEL}" "${GEN_PID}"
 if [ -n "${OPT_PID}" ]; then
-  wait_ready "${OPT_PORT}" "${OPT_MODEL}" "${OPT_PID}"
+  if ! wait_ready "${OPT_PORT}" "${OPT_MODEL}" "${OPT_PID}"; then
+    if [ "${OPT_USED_EAGER}" = "0" ] && [ "${OPT_ENFORCE_EAGER}" = "auto" ]; then
+      echo "OPT_MODEL failed to start with CUDA graphs; retrying once with --enforce-eager" >&2
+      kill "${OPT_PID}" 2>/dev/null || true
+      wait "${OPT_PID}" 2>/dev/null || true
+      OPT_USED_EAGER=1
+      _start_opt_vllm 1
+      wait_ready "${OPT_PORT}" "${OPT_MODEL}" "${OPT_PID}"
+    else
+      exit 1
+    fi
+  fi
 fi
 
 deactivate 2>/dev/null || true

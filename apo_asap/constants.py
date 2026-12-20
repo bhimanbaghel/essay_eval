@@ -24,7 +24,12 @@ DEFAULT_SOURCE_CSV: Path = Path(
     )
 )
 EVENTS_ROOT: Path = Path(os.environ.get("EVENTS_ROOT", "/ix1/xli/bkb45/Events"))
-ACE_FRAMEWORK: Path = Path(os.environ.get("ACE_FRAMEWORK", "/ix1/xli/bkb45/GEAR/ace-framework"))
+_DEFAULT_ACE_FRAMEWORK = (
+    "/vast/xli/bkb45/ace-framework"
+    if os.path.isdir("/vast/xli/bkb45/ace-framework")
+    else "/ix1/xli/bkb45/GEAR/ace-framework"
+)
+ACE_FRAMEWORK: Path = Path(os.environ.get("ACE_FRAMEWORK", _DEFAULT_ACE_FRAMEWORK))
 DEFAULT_NLTK_DATA: Path = Path(os.environ.get("NLTK_DATA", "/ihome/xli/bkb45/nltk_data"))
 
 # Verified resolved domain1_score integer ranges & single-rater adjacency tolerances
