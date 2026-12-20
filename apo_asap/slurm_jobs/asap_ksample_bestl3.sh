@@ -1,0 +1,52 @@
+#!/bin/bash
+# k=8 sampling on the better Exp 1 L3 optimizer prompt (ACE_L3_expert or GEPA_L3_expert).
+# Required env: BEST_CELL=ACE_L3_expert|GEPA_L3_expert
+#SBATCH --account=xli
+#SBATCH --mail-user=bkb45@pitt.edu
+#SBATCH --job-name=asap_ks_bestl3
+#SBATCH --output=/ix1/xli/bkb45/essay_eval/apo_asap/logs/asap_ks_bestl3_%A.out
+#SBATCH --error=/ix1/xli/bkb45/essay_eval/apo_asap/logs/asap_ks_bestl3_%A.err
+#SBATCH --time=8:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=128G
+#SBATCH --gres=gpu:2
+#SBATCH --cluster=gpu
+#SBATCH --partition=rtx6k
+
+set -euo pipefail
+module purge
+
+APO_ASAP_DIR="${APO_ASAP_DIR:-/ix1/xli/bkb45/essay_eval/apo_asap}"
+SCRIPT_DIR="${APO_ASAP_DIR}/slurm_jobs"
+source "${SCRIPT_DIR}/_cluster.sh"
+source "${SCRIPT_DIR}/_vllm_dual.sh"
+
+BEST_CELL="${BEST_CELL:?Set BEST_CELL=ACE_L3_expert|GEPA_L3_expert}"
+case "${BEST_CELL}" in
+  ACE_L3_expert|GEPA_L3_expert) ;;
+  *)
+    echo "BEST_CELL must be ACE_L3_expert or GEPA_L3_expert, got ${BEST_CELL}" >&2
+    exit 1
+    ;;
+esac
+
+for FOLD in 0 1 2 3; do
+  PROMPT="${APO_ASAP_DIR}/results/train/${BEST_CELL}/fold${FOLD}/best_prompt.json"
+  OUT="${APO_ASAP_DIR}/results/KSample8_BestL3/fold${FOLD}"
+  if [ ! -f "${PROMPT}" ]; then
+    echo "Missing best prompt: ${PROMPT}" >&2
+    exit 1
+  fi
+  if [ ! -f "${OUT}/summary.json" ]; then
+    python "${APO_ASAP_DIR}/ttc_asap.py" k_sample \
+      --data "${APO_ASAP_DIR}/data/folds/fold${FOLD}_test.jsonl" \
+      --prompt "${PROMPT}" \
+      --out-dir "${OUT}" \
+      --gen-model "${GEN_MODEL}" --gen-port "${GEN_PORT}" \
+      --k 8 --temperature 0.7 --workers 4
+  fi
+done
+
+echo "=== KSample8_BestL3 COMPLETE using ${BEST_CELL} ==="
