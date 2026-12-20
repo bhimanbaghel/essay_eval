@@ -102,6 +102,38 @@ def discover_cell_specs(results_root: Path = RESULTS_DIR) -> List[Dict[str, Any]
     return specs
 
 
+def expected_cell_names() -> List[str]:
+    """Every comparison cell required by the study plan."""
+    names: List[str] = []
+    for rung in ("L0_naive", "L1_defs", "L2_nodiag", "L3_expert", "L3_no_ling", "L3_no_anchors"):
+        names.append(f"RB_{rung}")
+    for method in ("GEPA", "ACE"):
+        for rung in ("L0_naive", "L1_defs", "L2_nodiag", "L3_expert"):
+            names.append(f"{method}_{rung}")
+    names.append("R2R_L3")
+    for rung in ("L3_expert", "L1_defs", "BestL3"):
+        for tag in ("Median8", "Mean8", "Oracle8"):
+            names.append(f"KSample8_{tag}_{rung}")
+    for rung in ("L0_naive", "L1_defs", "L3_expert"):
+        names.append(f"exp2_f01_RB_{rung}")
+    for fb in ("binary_pass_fail", "verdicts_directional", "full_rationale"):
+        for method in ("GEPA", "ACE"):
+            for rung in ("L0_naive", "L1_defs", "L3_expert"):
+                names.append(f"exp2a_{fb}_{method}_{rung}")
+    for method in ("GEPA", "ACE"):
+        for rung in ("L1_defs", "L3_expert"):
+            names.append(f"exp2b_selfrefl_{method}_{rung}")
+    return names
+
+
+def missing_requirements(results_root: Path, present: List[str]) -> List[str]:
+    missing = [name for name in expected_cell_names() if name not in set(present)]
+    gate2 = results_root / "gates" / "gate2_r2r_fold0_select" / "summary.json"
+    if not gate2.is_file():
+        missing.append("Gate 2 on fold 0 select")
+    return missing
+
+
 def discover_and_audit_train_runs(results_root: Path = RESULTS_DIR) -> List[Dict[str, Any]]:
     train_root = results_root / "train"
     if not train_root.is_dir():
@@ -206,10 +238,15 @@ def build_report(
     specs = discover_cell_specs(results_root)
     comparison = compare_cells(specs, n_boot=n_boot) if specs else {"cells": []}
     audits = discover_and_audit_train_runs(results_root)
+    present = [c["name"] for c in comparison.get("cells", [])]
+    missing = missing_requirements(results_root, present)
     report = {
         "results_root": str(results_root),
         "n_cells": len(comparison.get("cells", [])),
         "n_train_audits": len(audits),
+        "n_boot": n_boot,
+        "complete": not missing,
+        "missing_requirements": missing,
         "comparison": comparison,
         "audits": audits,
     }
@@ -228,7 +265,21 @@ def main() -> None:
     p.add_argument("--out-json", default=str(RESULTS_DIR / "study_report.json"))
     p.add_argument("--out-md", default=str(RESULTS_DIR / "study_summary.md"))
     p.add_argument("--n-boot", type=int, default=10000)
+    p.add_argument(
+        "--allow-incomplete",
+        action="store_true",
+        help="Write an interim report even if required study cells or Gate 2 are missing.",
+    )
     args = p.parse_args()
+
+    results_root = Path(args.results_root)
+    present = [s["name"] for s in discover_cell_specs(results_root)]
+    missing = missing_requirements(results_root, present)
+    if missing and not args.allow_incomplete:
+        print("Final report not written; these required results are missing:", file=sys.stderr)
+        for name in missing:
+            print(f"  - {name}", file=sys.stderr)
+        sys.exit(2)
 
     rep = build_report(
         results_root=Path(args.results_root),

@@ -293,6 +293,23 @@ def test_ace_curator_failures_count_latest_run(tmp_path):
     assert failures["json_parse_error"] == 1
 
 
+def test_final_report_lists_missing_required_cells(tmp_path):
+    from apo_asap.generate_study_report import expected_cell_names, missing_requirements
+
+    expected = expected_cell_names()
+    assert len(expected) == 49
+    assert "ACE_L3_expert" in expected
+    assert "KSample8_Median8_BestL3" in expected
+    assert "exp2a_full_rationale_ACE_L0_naive" in expected
+    missing = missing_requirements(tmp_path, [n for n in expected if n != "ACE_L2_nodiag"])
+    assert missing == ["ACE_L2_nodiag", "Gate 2 on fold 0 select"]
+
+    gate = tmp_path / "gates" / "gate2_r2r_fold0_select"
+    gate.mkdir(parents=True)
+    (gate / "summary.json").write_text("{}", encoding="utf-8")
+    assert missing_requirements(tmp_path, expected) == []
+
+
 def test_ace_patch_prompts_resolves_ace_utils():
     from apo_asap.ace_asap.run_train import _patch_ace_prompts
 
