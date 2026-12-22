@@ -1,0 +1,28 @@
+{
+  "gen_model": "Qwen3-30B-A3B-Instruct-2507",
+  "rc_model": "Qwen3.8-27B",
+  "rc_reasoning": "high",
+  "feedback_mode": "verdicts_directional",
+  "seed_prompt": "/ix1/xli/bkb45/essay_eval/apo_asap/prompts/asap_L0_naive.json",
+  "best_playbook_path": "/ix1/xli/bkb45/essay_eval/apo_asap/results/phase0_smoke_4962021/ace_smoke/best_playbook.txt",
+  "stable_playbook_path": "/ix1/xli/bkb45/essay_eval/apo_asap/results/ace/Qwen3-30B-A3B-Instruct-2507/best_playbook.txt",
+  "best_prompt_path": "/ix1/xli/bkb45/essay_eval/apo_asap/results/phase0_smoke_4962021/ace_smoke/best_prompt.json",
+  "stable_prompt_path": "/ix1/xli/bkb45/essay_eval/apo_asap/results/ace/Qwen3-30B-A3B-Instruct-2507/best_prompt.json",
+  "eval_curve_path": "/ix1/xli/bkb45/essay_eval/apo_asap/results/phase0_smoke_4962021/ace_smoke/eval_curve.json",
+  "best_select_score": 0.463659,
+  "num_val_checkpoints": 1,
+  "calls_jsonl": "/ix1/xli/bkb45/essay_eval/apo_asap/results/phase0_smoke_4962021/ace_smoke/ace_llm_calls.jsonl",
+  "token_totals": {
+    "gen_calls": 29,
+    "gen_input_tokens": 65095,
+    "gen_output_tokens": 6842,
+    "rc_calls": 10,
+    "rc_input_tokens": 34674,
+    "rc_output_tokens": 15873,
+    "rc_reasoning_tokens": 6200
+  },
+  "results_keys": [
+    "training_results"
+  ],
+  "timestamp": "2026-12-17T21:20:50.876584"
+}

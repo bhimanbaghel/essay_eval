@@ -1,0 +1,20 @@
+{
+  "task_name": "asap_ace",
+  "mode": "offline",
+  "generator_model": "Qwen3-30B-A3B-Instruct-2507",
+  "reflector_model": "Qwen3.8-27B",
+  "curator_model": "Qwen3.8-27B",
+  "config": {
+    "num_epochs": 1,
+    "max_num_rounds": 1,
+    "curator_frequency": 4,
+    "eval_steps": 8,
+    "save_steps": 8,
+    "playbook_token_budget": 80000,
+    "task_name": "asap_ace",
+    "json_mode": false,
+    "no_ground_truth": true,
+    "save_dir": "/ix1/xli/bkb45/essay_eval/apo_asap/results/phase0_smoke_4962021/ace_smoke",
+    "test_workers": 1
+  }
+}

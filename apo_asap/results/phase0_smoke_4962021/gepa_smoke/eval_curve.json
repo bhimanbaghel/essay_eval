@@ -1,0 +1,22 @@
+[
+  {
+    "candidate_idx": 0,
+    "candidate_hash": "6f67336e43011576",
+    "select_score": 0.468628,
+    "macro_set_qwk": 0.0,
+    "mean_soft_qwk": 0.937257,
+    "within_band_pass_rate": 0.375,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9372569444444444
+  },
+  {
+    "candidate_idx": 1,
+    "candidate_hash": "f1a8fabbb23bf2d7",
+    "select_score": 0.476198,
+    "macro_set_qwk": 0.0,
+    "mean_soft_qwk": 0.952396,
+    "within_band_pass_rate": 0.375,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9523958333333333
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "epoch": 1,
+    "step": 8,
+    "val_results": {
+      "accuracy": 0.463659,
+      "correct": 3,
+      "total": 8,
+      "no_answer": 0
+    },
+    "error_log": {
+      "accuracy": 0.463659,
+      "errors": [
+        {
+          "index": 0,
+          "prediction": "{\n  \"reasoning\": \"The essay presents a clear thesis supporting the positive effects of computers on society, aligning with the persuasive prompt. It includes three distinct supporting reasons: (1) computers help people stay in touch (with specific examples like video chat and platforms such as Facebook and Twitter), (2) computers are improving and will continue to advance, and (3) computers help kids with homework, communication, and learning. The student uses a relevant example (cousin in @LOCATION1) and incorporates redacted data (@PERCENT1, @NUM1, @NUM2, @CAPS2) that, when substituted, support the argument. The structure follows a logical introduction-body-conclusion format with transitions. While there are minor mechanical issues (e.g., 'tromendously', 'a persons life style'), they do not undermine the argumentative architecture [sai-00004]. The essay meets the 'developed argument' threshold with multiple specific examples and a coherent progression of ideas, warranting a score near the top of the range. [sac-00002] confirms that citing identifiable details (even redacted) meets the floor, and the depth of reasoning exceeds the minimum. The essay is persuasive and well-structured, justifying a high score within the range.\",\n  \"score\": 11\n}",
+          "ground_truth": "{\"essay_id\": 1750, \"essay_set\": 1, \"score\": 8}"
+        },
+        {
+          "index": 1,
+          "prediction": "{\n  \"reasoning\": \"The student addresses the prompt by identifying the desert setting's impact on the cyclist, citing relevant details such as the ghost town, rising heat, and water depletion. The essay references specific textual evidence: the ghost town description, the sun beating down, and the cyclist's water consumption. The mention of '@DATE1' is a redaction token [laeh-00001], not a flaw, and the student's personal connection to heat during 'activity' is a minor but acceptable extension. The response meets the 1-point floor [sac-00002] by naming at least one identifiable, text-grounded detail (ghost town, heat, water use) and explaining its effect. While the prose has minor grammatical issues and the reflection on personal experience is vague, the core analysis is present and text-supported. No higher-level development (e.g., thematic depth, multiple layered effects) is required for a score of 2. The response does not fully explain how the setting's features (e.g., isolation, terrain, abandoned structures) collectively shape the cyclist\u2019s experience beyond dehydration, but it exceeds the minimal threshold. [sac-00002] applies to confirm the 1-point floor is met, and the reasoning justifies a score of 2.\",\n  \"score\": 2\n}",
+          "ground_truth": "{\"essay_id\": 6378, \"essay_set\": 3, \"score\": 3}"
+        },
+        {
+          "index": 2,
+          "prediction": "{\n  \"reasoning\": \"The essay addresses the prompt by recounting a personal experience on a bus journey, aligning with the narrative task of illustrating patience. It includes key narrative elements: a setting (bus ride to Texas), a character (the student), a conflict (disruptions from noise, smell, bathroom access, and long travel), and a resolution (arriving safely and finding the trip worthwhile). The theme of patience is explicitly stated and tied to the experience. However, the execution lacks specificity and narrative craft: the description relies on generalizations (e.g., 'everytime I hold to go to the bathroom'), repetitive phrasing, and mechanical errors (spelling, grammar, punctuation). The @CAPS1/@CAPS2 and @NUM1 redaction tokens are treated as placeholders and do not count against the score. While the story structure is present, the prose lacks sensory detail, varied sentence structure, and a dramatized moment\u2014key for higher bands in narrative scoring [sac-00007]. The essay meets the minimum structural requirements but falls short of top-band execution. It demonstrates a clear theme and basic progression, warranting a mid-range score within the 0\u201324 scale.\",\n  \"score\": 14\n}",
+          "ground_truth": "{\"essay_id\": 18987, \"essay_set\": 7, \"score\": 19}"
+        },
+        {
+          "index": 5,
+          "prediction": "{\n  \"reasoning\": \"The essay meets the narrative prompt by recounting a true story centered on laughter as a key element, specifically highlighting the student's nervous laughter during multiple stressful incidents (car not starting, traffic stop, license search). The narrative includes a clear setting (school day, basketball game, drive to restaurant), character (the student narrator), conflict (car trouble, parking issues, traffic stop), and resolution (game ends, student arrives at destination, reflects on the day). The story progresses chronologically with specific details (e.g., 'rainbow lights behind me', 'license right underneath' in the wallet) and sensory elements (music blasting, stop lights, attendant's questions). The theme of laughter as a response to stress is developed through concrete actions and moments rather than stated explicitly. The use of @ENTITY tokens (e.g., @CAPS1, @DATE1) is treated as redaction scaffolding per [laeh-00001], not a flaw. The narrative demonstrates genuine progression and craft, with varied sentence structure and emotional authenticity. While minor mechanical issues exist (e.g., 'there where' instead of 'there were'), they do not undermine the narrative structure or development. The story fully satisfies the structural components and shows strong execution quality, warranting a high score within the range [0, 60]. [sac-00007] confirms that top-band credit requires specificity, progression, and theme emergence through action\u2014this essay delivers all three.\",\n  \"score\": 56\n}",
+          "ground_truth": "{\"essay_id\": 20859, \"essay_set\": 8, \"score\": 43}"
+        },
+        {
+          "index": 7,
+          "prediction": "{\n  \"reasoning\": \"The essay addresses the prompt by identifying three key obstacles: (1) the need to modify the building's frame to support the mooring mast (supported by 'Over sixty thousand dollars\u2019 worth of modifications had to be made'), (2) the challenge of extreme winds at the top (supported by 'The winds on top of the building were constantly shifting'), and (3) the ultimate abandonment of the plan due to safety and practicality (supported by the Hindenburg disaster and the inability to safely moor). The student correctly uses specific details from the text, including the 250-foot height increase and the $60,000 in modifications. The mention of @NUM1 and @NUM2 is treated as a redaction token [laeh-00001], not a flaw. The response meets the 1-point floor [sac-00002] and demonstrates clear development of the argument with relevant, text-grounded evidence. The essay is concise but fully responsive, earning a score of 4.\",\n  \"score\": 4\n}",
+          "ground_truth": "{\"essay_id\": 16168, \"essay_set\": 6, \"score\": 2}"
+        }
+      ]
+    }
+  }
+]

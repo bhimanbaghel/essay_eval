@@ -1,0 +1,138 @@
+[
+  {
+    "epoch": 1,
+    "step": 1,
+    "target": "{\"essay_id\": 1187, \"essay_set\": 1, \"score\": 10}",
+    "pre_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay presents a clear opinion that computers have a positive effect on people, aligning with the persuasive prompt. It includes relevant supporting ideas such as learning, staying in touch with others, and scientific advancement. However, the essay suffers from significant language and coherence issues: frequent grammatical errors, improper word usage (e.g., 'tad addicting', 'came to my realization to find'), inconsistent capitalization and punctuation, and repetitive or incoherent phrasing (e.g., 'computers anyone it is simply unconstituional'). While the student attempts to address counterarguments (addiction), the discussion is underdeveloped and undermined by illogical claims (e.g., 'There from the small we are able that computers are for from addicting'). The evidence is limited and often vague, with unsupported statistics (e.g., '@NUM1 out of @NUM1,000 people'). Despite these flaws, the core argument is present and the essay attempts to persuade, meeting basic criteria for a mid-range score. [str-00001], [scl-00002], [scl-00003]\",\n  \"score\": 6\n}",
+      "is_correct": false,
+      "playbook_num_tokens": 51,
+      "playbook_length": 156
+    },
+    "post_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay presents a clear opinion that computers have a positive effect on people, aligning with the persuasive prompt. It includes relevant supporting ideas such as learning, staying in touch with others, and scientific advancement. However, the essay suffers from significant language and coherence issues: frequent grammatical errors, improper word usage (e.g., 'tad addicting', 'came to my realization to find'), inconsistent capitalization and punctuation, and repetitive or incoherent phrasing (e.g., 'computers anyone it is simply unconstituional'). While the student attempts to address counterarguments (addiction), the discussion is underdeveloped and undermined by illogical claims (e.g., 'There from the small we are able that computers are for from addicting'). The evidence is limited and often vague, with unsupported statistics (e.g., '@NUM1 out of @NUM1,000 people'). Despite these flaws, the core argument is present and the essay attempts to persuade, meeting basic criteria for a mid-range score. [str-00001], [scl-00002], [scl-00003]\",\n  \"score\": 6\n}",
+      "is_correct": false,
+      "playbook_num_tokens": 51,
+      "playbook_length": 156
+    }
+  },
+  {
+    "epoch": 1,
+    "step": 2,
+    "target": "{\"essay_id\": 6909, \"essay_set\": 3, \"score\": 1}",
+    "pre_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The student attempts to address how setting features affect the cyclist but fails to provide clear, accurate, or relevant examples from the text. The response contains significant spelling and grammatical errors (e.g., 'selling' instead of 'setting', 'terair' for 'terrain', 'shard winday' for 'sharply winding'), making it difficult to understand the intended meaning. The reference to 'waterdepleting @NUM1 fuier sands' is incoherent and not a valid quote or paraphrase from the essay. While the student mentions a change in terrain and a speed limit, they do not explain how these features impact the cyclist\u2019s physical or emotional state with sufficient detail or accuracy. The response lacks development, clarity, and textual support, falling short of even minimal expectations for a score of 1. [scl-00002], [str-00001]\",\n  \"score\": 0\n}",
+      "is_correct": false,
+      "playbook_num_tokens": 51,
+      "playbook_length": 156
+    },
+    "post_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The student attempts to address how setting features affect the cyclist but fails to provide clear, accurate, or relevant examples from the text. The response contains significant spelling and grammatical errors (e.g., 'selling' instead of 'setting', 'terair' for 'terrain', 'shard winday' for 'sharply winding'), making it difficult to understand the intended meaning. The reference to 'waterdepleting @NUM1 fuier sands' is incoherent and not a valid textual example. While the student mentions the terrain change and speed limit, they do not explain how these features impact the cyclist\u2019s physical or emotional state with sufficient detail or accuracy. The response lacks development, clarity, and textual support, falling short of even minimal expectations for a score of 1. [scl-00002], [str-00001]\",\n  \"score\": 0\n}",
+      "is_correct": false,
+      "playbook_num_tokens": 51,
+      "playbook_length": 156
+    }
+  },
+  {
+    "epoch": 1,
+    "step": 3,
+    "target": "{\"essay_id\": 19492, \"essay_set\": 7, \"score\": 7}",
+    "pre_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay attempts to define patience and provide examples, but lacks a coherent narrative structure required by the prompt. It does not tell a story about a personal experience of patience or someone else's, nor does it develop a narrative arc with setting, characters, conflict, or resolution. The writing contains multiple grammatical errors (e.g., 'pereied', 'hour\u2019s', 'careing', 'patinct') and lacks clarity and cohesion. While the topic is relevant, the response fails to meet the narrative task, which is central to the prompt. [narr-00001], [str-00002]\",\n  \"score\": 4\n}",
+      "is_correct": false,
+      "playbook_num_tokens": 51,
+      "playbook_length": 156
+    },
+    "post_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay attempts to address the prompt by defining patience and providing general examples (waiting in line, games, driving, eating, school). However, it lacks a clear narrative structure, specific personal experience, or detailed story as required by the prompt. The student does not write about a time they were patient, someone they know was patient, or a story in their own way about patience. The response is underdeveloped, with limited coherence, grammar issues (e.g., 'pereied', 'hour\u2019s', 'patinct', 'careing'), and no narrative arc. While the topic is relevant, the failure to fulfill the narrative requirement significantly limits the score [str-00001].\",\n  \"score\": 6\n}",
+      "is_correct": true,
+      "playbook_num_tokens": 51,
+      "playbook_length": 156
+    }
+  },
+  {
+    "epoch": 1,
+    "step": 4,
+    "target": "{\"essay_id\": 3982, \"essay_set\": 2, \"score\": 4}",
+    "pre_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay presents a clear position against censorship in libraries, arguing that offensive materials should not be removed but instead placed in a labeled, secluded section. It includes relevant reasoning: books are important for learning, offensive content is easily accessible online, and exposure to harmful themes can be educational when contextualized. However, the essay suffers from significant language issues (e.g., 'innapropriate', '@MONTH1', '@CAPS1', 'thngs') that hinder clarity and credibility. The argument lacks specific examples from personal experience or reading, and the conclusion is underdeveloped. While the core position is consistent and somewhat supported, the execution limits the essay\u2019s effectiveness. [str-00001], [scl-00002], [prf-00003]\",\n  \"score\": 3\n}",
+      "is_correct": true,
+      "playbook_num_tokens": 51,
+      "playbook_length": 156
+    },
+    "post_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay presents a clear position against censorship in libraries, aligning with the prompt's requirement to take a stance. It includes three distinct supporting reasons: (1) books are important for learning and personal growth; (2) offensive materials are easily accessible online, making library censorship ineffective; and (3) exposure to challenging content can be educational when paired with real-life consequences and moral guidance. The essay acknowledges counterarguments by addressing concerns about inappropriate content and proposes a compromise (a labeled, secluded section) without full removal. Although the essay contains multiple mechanical issues (spelling, grammar, punctuation) and uses redaction tokens (@MONTH1, @CAPS1), these do not undermine the argumentative structure or engagement with the prompt. The student references personal opinion, observations, and broader societal context, meeting the criteria for a developed argument. The use of redaction tokens is treated as system scaffolding [laeh-00001], and the essay clearly addresses the prompt topic and includes identifiable, text-grounded reasoning. The argument is coherent and structured with an introduction, body, and conclusion. This meets the threshold for a high score in the persuasive category [sai-00004].\",\n  \"score\": 5\n}",
+      "is_correct": true,
+      "playbook_num_tokens": 719,
+      "playbook_length": 3094
+    }
+  },
+  {
+    "epoch": 1,
+    "step": 5,
+    "target": "{\"essay_id\": 10274, \"essay_set\": 4, \"score\": 1}",
+    "pre_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The student identifies the key moment of renewal in the final paragraph and connects it to Saeng's emotional growth after failing the driver's test. They reference the specific timeline ('spring when the snows melt and the geese return and this hibiscus is budding') as the moment she will retake the test, showing understanding of the narrative arc. The response acknowledges the symbolic importance of the hibiscus and the geese as markers of home and continuity, aligning with the story\u2019s themes of memory, resilience, and adaptation. Although the language is informal and contains mechanical issues (e.g., 'goin', 'I @CAPS1 I @CAPS1'), the student clearly engages with the prompt and cites a relevant detail from the text. This meets the minimum threshold for a score of 1 under [sac-00002], and the inclusion of a specific textual reference and thematic interpretation supports a score of 2. The response lacks deeper analysis of how the author uses imagery or symbolism to conclude the story, but it does not fall below the 1-point floor. [sac-00002] applies here.\",\n  \"score\": 2\n}",
+      "is_correct": false,
+      "playbook_num_tokens": 719,
+      "playbook_length": 3094
+    },
+    "post_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The student identifies the key moment of renewal in the final paragraph and connects it to Saeng's emotional growth after failing the driver's test. They reference the specific timeline ('spring when the snows melt and the geese return and this hibiscus is budding') as the moment she will retake the test, showing understanding of the narrative arc. The response acknowledges the symbolic significance of the hibiscus and the geese as markers of continuity and hope, aligning with the story\u2019s theme of resilience and adaptation. Although the language is informal and contains mechanical issues (e.g., 'goin', 'I @CAPS1 I @CAPS1'), the student clearly engages with the prompt and cites a relevant detail from the text. This meets the minimum threshold for a score of 1 under [sac-00002], and the inclusion of a specific textual reference and thematic interpretation supports a score of 2. The response lacks deeper analysis of how the author uses imagery or symbolism to reinforce the conclusion, but it does not fall below the 1-point floor. [sac-00002]\",\n  \"score\": 2\n}",
+      "is_correct": false,
+      "playbook_num_tokens": 719,
+      "playbook_length": 3094
+    }
+  },
+  {
+    "epoch": 1,
+    "step": 6,
+    "target": "{\"essay_id\": 21183, \"essay_set\": 8, \"score\": 36}",
+    "pre_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay meets the narrative prompt by recounting a personal story centered on laughter as a pivotal element in a relationship. It includes key narrative components: a first-person narrator (@CAPS1), a named character (@PERSON1), a clear conflict (a fight between the narrator and her boyfriend), emotional progression (from tension to reconciliation), and a resolution (reconnection through laughter and a hug). The story demonstrates a full arc with concrete details (e.g., waking up in the dark, texting, walking, joking, fighting, crying, apologizing, hugging). Although the essay uses redaction tokens (@CAPS1, @PERSON1, etc.), these are treated as placeholders per [laeh-00001] and do not hinder evaluation. The narrative effectively conveys how laughter serves as a restorative force, fulfilling the prompt\u2019s requirement to show laughter as an important part of a relationship. The story is developed with emotional authenticity and a clear thematic message. While mechanical issues (e.g., grammar, punctuation, repetition) exist, they do not undermine the narrative structure or engagement with the prompt. The essay earns a high score within the [0, 60] range due to its complete narrative arc and thematic coherence [sac-00003].\",\n  \"score\": 55\n}",
+      "is_correct": false,
+      "playbook_num_tokens": 719,
+      "playbook_length": 3094
+    },
+    "post_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay meets the narrative prompt by recounting a personal story centered on laughter as a pivotal element in a relationship. It includes key narrative components: a first-person narrator (@CAPS1), a named character (@PERSON1), a clear conflict (a fight between the narrator and her boyfriend), emotional progression (from tension to reconciliation), and a resolution involving laughter as a healing force. The story demonstrates a full arc with setting (morning routines), character development (emotional vulnerability and growth), and a meaningful resolution where laughter restores connection. Although the essay contains redaction tokens (@CAPS1, @PERSON1, etc.) and some mechanical issues (e.g., grammar, punctuation), these are treated as system scaffolding per [laeh-00001] and do not undermine the narrative integrity. The essay clearly conveys how laughter transformed a difficult moment, fulfilling the prompt\u2019s requirement to show laughter as a meaningful part of a true story. The narrative structure and emotional authenticity justify a score near the top of the range. [sac-00003] supports proportional credit for partial but coherent narrative elements, and the presence of 3+ concrete content elements (morning routine, fight, reconciliation via humor) ensures the score is not below 25% of the range.\",\n  \"score\": 54\n}",
+      "is_correct": false,
+      "playbook_num_tokens": 719,
+      "playbook_length": 3094
+    }
+  },
+  {
+    "epoch": 1,
+    "step": 7,
+    "target": "{\"essay_id\": 12443, \"essay_set\": 5, \"score\": 1}",
+    "pre_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The student identifies the mood as centered on family and memory, which aligns with the prompt. They reference a key quote from the memoir: 'I learned the real definition to family,' which is a relevant and specific textual detail [sac-00002]. Although the essay uses redaction tokens (@CAPS1, @CAPS2, @CAPS3) instead of proper nouns or descriptors, these are treated as system scaffolding and not penalized [laeh-00001]. The response addresses the prompt topic and includes one identifiable, text-grounded detail, meeting the minimum threshold for a score of 1. However, the explanation lacks elaboration, specific emotional descriptors (e.g., warmth, nostalgia, gratitude), and development of how the mood is created through details like the kitchen, music, or community. Thus, it does not advance beyond the lowest non-zero score.\",\n  \"score\": 1\n}",
+      "is_correct": true,
+      "playbook_num_tokens": 719,
+      "playbook_length": 3094
+    },
+    "post_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The student identifies the mood as centered on family and memory, which aligns with the prompt. They reference a key quote from the memoir: 'I learned the real definition to family,' which is a direct, text-grounded detail supporting the emotional tone of warmth, gratitude, and belonging. Although the response uses redaction tokens (@CAPS1, @CAPS2, @CAPS3), these are treated as system placeholders per [laeh-00001] and do not constitute errors. The student engages with the prompt topic and cites a specific, identifiable detail from the source, meeting the minimum threshold for a score of 1 per [sac-00002]. The response lacks elaboration or additional evidence but satisfies the floor requirement. No higher score is warranted due to insufficient development and vague phrasing.\",\n  \"score\": 1\n}",
+      "is_correct": true,
+      "playbook_num_tokens": 719,
+      "playbook_length": 3094
+    }
+  },
+  {
+    "epoch": 1,
+    "step": 8,
+    "target": "{\"essay_id\": 16085, \"essay_set\": 6, \"score\": 4}",
+    "pre_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay addresses the prompt by identifying and explaining three major obstacles to the mooring mast's functionality: structural stress requiring $60,000 in modifications [sac-00002], the safety risk from hydrogen-filled dirigibles following the Hindenburg disaster, and the impracticality of using lead weights in high winds due to danger to pedestrians. Each point is supported with specific, text-grounded evidence, including direct quotes and paraphrased details from the source. The response clearly connects each obstacle to the prompt and maintains focus throughout. The use of @CAPS1 is treated as a redaction token per [laeh-00001], not a flaw. The essay meets the 1-point floor and demonstrates developed reasoning, warranting a score at the upper end of the range [0,4]. [sac-00002], [sai-00004]\",\n  \"score\": 4\n}",
+      "is_correct": true,
+      "playbook_num_tokens": 719,
+      "playbook_length": 3094
+    },
+    "post_train_result": {
+      "final_answer": "{\n  \"reasoning\": \"The essay addresses the prompt by identifying and explaining three major obstacles to the mooring mast's functionality: structural stress requiring $60,000 in modifications (supported by direct quote), safety concerns after the Hindenburg disaster (cited with relevant detail), and the impracticality of using lead weights at height due to risk to pedestrians (supported by quote). The essay also references the existing law against low-flying aircraft as a final barrier. All claims are grounded in specific, text-based evidence, and the response demonstrates clear understanding of the causal relationships between the obstacles and the failure of the mast\u2019s intended purpose. The use of @CAPS1 is treated as a redaction token per [laeh-00001], not a flaw. The response meets the 1-point floor [sac-00002] and exceeds it with developed, accurate analysis across multiple distinct obstacles. [sac-00002], [sai-00004]\",\n  \"score\": 4\n}",
+      "is_correct": true,
+      "playbook_num_tokens": 1097,
+      "playbook_length": 4909
+    }
+  }
+]

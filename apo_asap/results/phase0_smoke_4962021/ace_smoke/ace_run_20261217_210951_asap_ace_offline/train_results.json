@@ -1,0 +1,54 @@
+{
+  "best_accuracy": 0.463659,
+  "results": [
+    {
+      "epoch": 1,
+      "step": 8,
+      "train_result": {
+        "pre_train_accuracy": 0.466367,
+        "post_train_accuracy": 0.467878
+      },
+      "val_result": {
+        "accuracy": 0.463659,
+        "correct": 3,
+        "total": 8,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 1097,
+      "playbook_length": 4909,
+      "playbook_stats": {
+        "total_bullets": 7,
+        "high_performing": 0,
+        "problematic": 1,
+        "unused": 4,
+        "by_section": {
+          "STRATEGIES & INSIGHTS": {
+            "count": 1,
+            "helpful": 0,
+            "harmful": 0
+          },
+          "SCALE & CALIBRATION": {
+            "count": 3,
+            "helpful": 2,
+            "harmful": 1
+          },
+          "LINGUISTIC & ENTITY HANDLING": {
+            "count": 1,
+            "helpful": 2,
+            "harmful": 0
+          },
+          "COMMON MISTAKES TO AVOID": {
+            "count": 1,
+            "helpful": 0,
+            "harmful": 0
+          },
+          "OTHERS": {
+            "count": 1,
+            "helpful": 0,
+            "harmful": 0
+          }
+        }
+      }
+    }
+  ]
+}

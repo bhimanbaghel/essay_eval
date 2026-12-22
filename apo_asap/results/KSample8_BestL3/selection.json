@@ -1,0 +1,14 @@
+{
+  "best_cell": "ACE_L3_expert",
+  "criterion": "mean best_select_score on the select split across folds",
+  "folds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "mean_select_scores": {
+    "ACE_L3_expert": 0.7788515,
+    "GEPA_L3_expert": 0.73197475
+  }
+}
