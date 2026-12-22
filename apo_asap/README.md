@@ -1,6 +1,6 @@
 # `apo_asap` — ASAP Automated Essay Scoring APO Study
 
-Replicates and stress-tests the ACL Expert-Domain Prompt Optimization study (`F1–F3`) on the 8-prompt ASAP automated essay scoring benchmark (`Sets 1–8`) with zero LLM-judge circularity (100% programmatic `QWK` / `soft_qwk` scoring).
+Replicates and stress-tests the ACL Expert-Domain Prompt Optimization study (`F1–F3`) on the 8-prompt ASAP automated essay scoring benchmark (`Sets 1–8`) with zero LLM-judge circularity (100% programmatic `QWK` / `soft_qwk` scoring). Full study design and protocol: [`asap_essay_apo_study_a2fb4145.plan.md`](asap_essay_apo_study_a2fb4145.plan.md).
 
 ## Quickstart (Swapping Generator / Evaluator Model)
 
