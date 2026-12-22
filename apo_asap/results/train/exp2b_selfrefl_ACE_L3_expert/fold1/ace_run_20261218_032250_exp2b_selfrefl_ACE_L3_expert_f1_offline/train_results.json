@@ -1,0 +1,295 @@
+{
+  "best_accuracy": 0.743355,
+  "results": [
+    {
+      "epoch": 1,
+      "step": 24,
+      "train_result": {
+        "pre_train_accuracy": 0.715995,
+        "post_train_accuracy": 0.713059
+      },
+      "val_result": {
+        "accuracy": 0.700375,
+        "correct": 16,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 1080,
+      "playbook_length": 4498,
+      "playbook_stats": {
+        "total_bullets": 7,
+        "high_performing": 0,
+        "problematic": 2,
+        "unused": 3,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 7,
+            "helpful": 5,
+            "harmful": 3
+          }
+        }
+      }
+    },
+    {
+      "epoch": 1,
+      "step": 48,
+      "train_result": {
+        "pre_train_accuracy": 0.742253,
+        "post_train_accuracy": 0.707377
+      },
+      "val_result": {
+        "accuracy": 0.697671,
+        "correct": 17,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 2287,
+      "playbook_length": 9567,
+      "playbook_stats": {
+        "total_bullets": 15,
+        "high_performing": 3,
+        "problematic": 5,
+        "unused": 4,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 15,
+            "helpful": 36,
+            "harmful": 19
+          }
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "step": 24,
+      "train_result": {
+        "pre_train_accuracy": 0.67681,
+        "post_train_accuracy": 0.651831
+      },
+      "val_result": {
+        "accuracy": 0.743355,
+        "correct": 15,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 3524,
+      "playbook_length": 15022,
+      "playbook_stats": {
+        "total_bullets": 22,
+        "high_performing": 3,
+        "problematic": 10,
+        "unused": 5,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 22,
+            "helpful": 64,
+            "harmful": 44
+          }
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "step": 48,
+      "train_result": {
+        "pre_train_accuracy": 0.708275,
+        "post_train_accuracy": 0.685946
+      },
+      "val_result": {
+        "accuracy": 0.71829,
+        "correct": 15,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 4953,
+      "playbook_length": 21459,
+      "playbook_stats": {
+        "total_bullets": 29,
+        "high_performing": 4,
+        "problematic": 15,
+        "unused": 6,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 29,
+            "helpful": 91,
+            "harmful": 72
+          }
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "step": 24,
+      "train_result": {
+        "pre_train_accuracy": 0.684813,
+        "post_train_accuracy": 0.706388
+      },
+      "val_result": {
+        "accuracy": 0.72562,
+        "correct": 16,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 6065,
+      "playbook_length": 26494,
+      "playbook_stats": {
+        "total_bullets": 35,
+        "high_performing": 5,
+        "problematic": 19,
+        "unused": 7,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 35,
+            "helpful": 129,
+            "harmful": 123
+          }
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "step": 48,
+      "train_result": {
+        "pre_train_accuracy": 0.67395,
+        "post_train_accuracy": 0.752433
+      },
+      "val_result": {
+        "accuracy": 0.701381,
+        "correct": 16,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 7571,
+      "playbook_length": 33117,
+      "playbook_stats": {
+        "total_bullets": 43,
+        "high_performing": 4,
+        "problematic": 19,
+        "unused": 14,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 43,
+            "helpful": 166,
+            "harmful": 155
+          }
+        }
+      }
+    },
+    {
+      "epoch": 4,
+      "step": 24,
+      "train_result": {
+        "pre_train_accuracy": 0.676986,
+        "post_train_accuracy": 0.651209
+      },
+      "val_result": {
+        "accuracy": 0.70936,
+        "correct": 17,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 9092,
+      "playbook_length": 39689,
+      "playbook_stats": {
+        "total_bullets": 51,
+        "high_performing": 2,
+        "problematic": 21,
+        "unused": 17,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 51,
+            "helpful": 203,
+            "harmful": 185
+          }
+        }
+      }
+    },
+    {
+      "epoch": 4,
+      "step": 48,
+      "train_result": {
+        "pre_train_accuracy": 0.69282,
+        "post_train_accuracy": 0.682128
+      },
+      "val_result": {
+        "accuracy": 0.730779,
+        "correct": 15,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 10144,
+      "playbook_length": 44360,
+      "playbook_stats": {
+        "total_bullets": 57,
+        "high_performing": 3,
+        "problematic": 23,
+        "unused": 19,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 57,
+            "helpful": 245,
+            "harmful": 221
+          }
+        }
+      }
+    },
+    {
+      "epoch": 5,
+      "step": 24,
+      "train_result": {
+        "pre_train_accuracy": 0.679337,
+        "post_train_accuracy": 0.713062
+      },
+      "val_result": {
+        "accuracy": 0.712516,
+        "correct": 17,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 11403,
+      "playbook_length": 49640,
+      "playbook_stats": {
+        "total_bullets": 64,
+        "high_performing": 5,
+        "problematic": 24,
+        "unused": 22,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 64,
+            "helpful": 292,
+            "harmful": 242
+          }
+        }
+      }
+    },
+    {
+      "epoch": 5,
+      "step": 48,
+      "train_result": {
+        "pre_train_accuracy": 0.706307,
+        "post_train_accuracy": 0.718208
+      },
+      "val_result": {
+        "accuracy": 0.72585,
+        "correct": 17,
+        "total": 32,
+        "no_answer": 0
+      },
+      "playbook_num_tokens": 12494,
+      "playbook_length": 54276,
+      "playbook_stats": {
+        "total_bullets": 70,
+        "high_performing": 4,
+        "problematic": 25,
+        "unused": 25,
+        "by_section": {
+          "SCALE & CALIBRATION": {
+            "count": 70,
+            "helpful": 340,
+            "harmful": 272
+          }
+        }
+      }
+    }
+  ]
+}

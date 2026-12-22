@@ -1,0 +1,32 @@
+[
+  {
+    "candidate_idx": 0,
+    "candidate_hash": "7a26b34ea51166bb",
+    "select_score": 0.627783,
+    "macro_set_qwk": 0.346428,
+    "mean_soft_qwk": 0.909138,
+    "within_band_pass_rate": 0.46875,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9091384548611111
+  },
+  {
+    "candidate_idx": 1,
+    "candidate_hash": "f5668665d1131a94",
+    "select_score": 0.67701,
+    "macro_set_qwk": 0.431707,
+    "mean_soft_qwk": 0.922313,
+    "within_band_pass_rate": 0.4375,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9223133680555555
+  },
+  {
+    "candidate_idx": 2,
+    "candidate_hash": "469ab4cb0bfdc7bb",
+    "select_score": 0.624869,
+    "macro_set_qwk": 0.339438,
+    "mean_soft_qwk": 0.910299,
+    "within_band_pass_rate": 0.34375,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9102994791666666
+  }
+]

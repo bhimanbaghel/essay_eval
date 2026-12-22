@@ -1,0 +1,60 @@
+
+============================================================
+CURATOR FAILURE LOG
+============================================================
+Timestamp: 2026-12-18 04:23:39
+Epoch: 0
+Step: 24
+Failure Type: empty_response
+Error Details: N/A
+
+Raw Curator Response (first 1000 chars):
+----------------------------------------
+INCORRECT_DUE_TO_EMPTY_RESPONSE
+----------------------------------------
+
+Full Raw Curator Response:
+----------------------------------------
+INCORRECT_DUE_TO_EMPTY_RESPONSE
+----------------------------------------
+
+
+============================================================
+CURATOR FAILURE LOG
+============================================================
+Timestamp: 2026-12-18 04:27:45
+Epoch: 0
+Step: 30
+Failure Type: empty_response
+Error Details: N/A
+
+Raw Curator Response (first 1000 chars):
+----------------------------------------
+INCORRECT_DUE_TO_EMPTY_RESPONSE
+----------------------------------------
+
+Full Raw Curator Response:
+----------------------------------------
+INCORRECT_DUE_TO_EMPTY_RESPONSE
+----------------------------------------
+
+
+============================================================
+CURATOR FAILURE LOG
+============================================================
+Timestamp: 2026-12-18 04:33:33
+Epoch: 0
+Step: 48
+Failure Type: empty_response
+Error Details: N/A
+
+Raw Curator Response (first 1000 chars):
+----------------------------------------
+INCORRECT_DUE_TO_EMPTY_RESPONSE
+----------------------------------------
+
+Full Raw Curator Response:
+----------------------------------------
+INCORRECT_DUE_TO_EMPTY_RESPONSE
+----------------------------------------
+

@@ -1,0 +1,40 @@
+
+============================================================
+CURATOR FAILURE LOG
+============================================================
+Timestamp: 2026-12-21 21:15:07
+Epoch: 0
+Step: 30
+Failure Type: json_parse_error
+Error Details: Failed to extract valid JSON from curator response
+
+Raw Curator Response (first 1000 chars):
+----------------------------------------
+{
+  "reasoning": "Three reflections analyzed. Reflection 1 (Set 2 over-score) reveals a 'noted-but-not-applied' failure: the model flagged low lemma count but still credited repetitive restatements as distinct reasons. The existing laeh-00022 and err-00013 tools exist but lack a mandatory trigger-sequence connecting them. Reflection 2 (Set 4 correct) surfaces a genuine gap at the source-dependent 2→3 boundary: sac-00030 credits the PRESENCE of an interpretive framework, but does not test whether the framework's assigned theme is text-specific or a transplantable generic. Reflection 3 (Set 8 over-score) confirms sac-00052's sustained-quality protocol was invoked but not executed; the rule exists, the failure was execution discipline, so no new rule is needed. Two genuinely new, non-duplicative rules identified.",
+  "operations": [
+    {
+      "type": "ADD",
+      "section": "scale_and_calibration",
+      "content": "[sac-00076] Triple-Quartile Padding Trigger & Mandatory Claim-Deduplica
+----------------------------------------
+
+Full Raw Curator Response:
+----------------------------------------
+{
+  "reasoning": "Three reflections analyzed. Reflection 1 (Set 2 over-score) reveals a 'noted-but-not-applied' failure: the model flagged low lemma count but still credited repetitive restatements as distinct reasons. The existing laeh-00022 and err-00013 tools exist but lack a mandatory trigger-sequence connecting them. Reflection 2 (Set 4 correct) surfaces a genuine gap at the source-dependent 2→3 boundary: sac-00030 credits the PRESENCE of an interpretive framework, but does not test whether the framework's assigned theme is text-specific or a transplantable generic. Reflection 3 (Set 8 over-score) confirms sac-00052's sustained-quality protocol was invoked but not executed; the rule exists, the failure was execution discipline, so no new rule is needed. Two genuinely new, non-duplicative rules identified.",
+  "operations": [
+    {
+      "type": "ADD",
+      "section": "scale_and_calibration",
+      "content": "[sac-00076] Triple-Quartile Padding Trigger & Mandatory Claim-Deduplication Protocol (All 8 Sets, operational sequencing for laeh-00022 + err-00013/err-00067): When ALL THREE conditions are simultaneously met—(a) WORD_COUNT ≥ dev Q3, (b) LEMMA_COUNT ≤ dev median, AND (c) HAPAX ≤ dev Q1—the essay is flagged as high-probability repetitive padding, and the following mandatory protocol MUST be executed BEFORE any development, ideas, or content trait level is assigned: (1) Extract every distinct claim, reason, or argument the essay makes, listing them as separate items. (2) Apply err-00067's different-logical-questions test to each pair: do they answer genuinely different analytical questions, or the same question with different surface nouns? (3) Apply err-00013's independent-deletion test: if removing any one item leaves the argument substantively unchanged, mark it as a restatement. (4) Count the SURVIVING distinct items after deduplication. (5) Assign the development/content trait level based on the surviving count, NOT the surface paragraph or sentence count. Operational consequence: if fewer than 2 distinct arguments survive (e.g., 5 paragraphs all restating 'people can choose to avoid it'), the development level is capped at the 'minimal' band (Score 3 on [1,6] persuasive; Level 3 on narrative Ideas) regardless of total word count, paragraph structure, or apparent multi-reason layout. The HAPAX ≤ Q1 condition is the new third signal: low hapax (few unique-occurrence words) combined with high word count and low lemma count indicates the essay is cycling through the same small vocabulary set in different syntactic arrangements, a stronger padding signal than lemma ratio alone. This protocol is a MANDATORY SEQUENCE, not an optional cross-check: the scorer must write out the deduplicated claim list in the reasoning before stating the trait level. Merely noting 'low lemma count suggests repetition' without performing the explicit deduplication and counting surviving items is an execution failure that produces over-scoring. This rule is distinct from laeh-00022 (which defines the ratio and says 'score on density'); here the rule specifies the TRIGGER (three conditions), the PROTOCOL (five steps), and the CONSEQUENCE (cap based on surviving count)."
+    },
+    {
+      "type": "ADD",
+      "section": "scale_and_calibration",
+      "content": "[sac-00077] Generic-Substitutability of Interpretive Framework at 2→3 Boundary (Source-Dependent Sets 3-6): sac-00030 credits the PRESENCE of an interpretive framework (metaphorical parallel, structural argument, causal chain) at the 2→3 boundary. This rule adds a QUALITY gate on that framework: even when text-specific details are correctly identified AND an interpretive lens is applied, the response stays at Score 2 if the framework's ASSIGNED THEME is a transplantable generic that could be pasted onto any story with similar surface elements without modification. Operational test: identify the interpretive claim the student makes (e.g., 'spring means new beginning,' 'the hibiscus means second chance,' 'the geese mean patience'). Then ask: 'Could this exact interpretive theme be applied to any other story featuring a season change, a plant, and a recurring animal, with no modification to the student's words?' If yes, the framework is a GENERIC THEME LABEL attached to correct details, and the response remains at Score 2 (partial/literal understanding with some textual support). Score 3 requires that the interpretive framework encode a TEXT-UNIQUE insight—something that could ONLY be said about THIS specific passage because of its particular combination of elements, characters, and implied meanings (e.g., 'the WINTER hibiscus specifically—distinct from the Vietnamese saebba—embodies the mother's practical wisdom about surviving in a new climate, and the geese's cyclical return mirrors Saeng's own slow familiarization through "quiet repetition of season upon season," making the ending a statement about EARNED belonging rather than hopeful waiting'). The distinction from sac-00021 (3→4 generic-substitutability of DETAILS): here the details ARE text-specific and correctly identified; the failure is in the INTERPRETIVE LAYER. The distinction from sac-00030 (framework presence): the framework IS present; the question is whether its content is text-unique or a universal theme. The distinction from sac-00029 (mechanism): the student may correctly identify causal links between elements; the question is whether the MEANING assigned to those links is specific to this text or a generic 'growth/new beginning/hope' label. Operational sequence at 2→3: (1) Verify text-specific details are present (sac-00033, misc-00005); (2) Verify an interpretive framework exists (sac-00030); (3) NEW: Apply this generic-substitutability test to the framework's theme; (4) Only if the theme is text-unique (fails the transplant test) does the response cross to Score 3. A response that says 'spring = new beginning, the plant = second chance, the geese = she'll try again' with correct textual grounding but a universally applicable theme is Score 2, full stop, regardless of how many details are cited or how well-organized the response is."
+    }
+  ]
+}
+----------------------------------------
+

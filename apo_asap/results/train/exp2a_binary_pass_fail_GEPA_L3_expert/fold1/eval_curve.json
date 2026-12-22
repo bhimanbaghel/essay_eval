@@ -1,0 +1,52 @@
+[
+  {
+    "candidate_idx": 0,
+    "candidate_hash": "6f67336e43011576",
+    "select_score": 0.678137,
+    "macro_set_qwk": 0.425696,
+    "mean_soft_qwk": 0.930577,
+    "within_band_pass_rate": 0.46875,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9305772569444445
+  },
+  {
+    "candidate_idx": 1,
+    "candidate_hash": "04f79b8929f45a3d",
+    "select_score": 0.693746,
+    "macro_set_qwk": 0.462381,
+    "mean_soft_qwk": 0.925111,
+    "within_band_pass_rate": 0.375,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9251106770833333
+  },
+  {
+    "candidate_idx": 2,
+    "candidate_hash": "e5e1eb092ff9d6dd",
+    "select_score": 0.73633,
+    "macro_set_qwk": 0.534218,
+    "mean_soft_qwk": 0.938442,
+    "within_band_pass_rate": 0.375,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9384418402777778
+  },
+  {
+    "candidate_idx": 3,
+    "candidate_hash": "de5bd46be451c5a8",
+    "select_score": 0.715063,
+    "macro_set_qwk": 0.503735,
+    "mean_soft_qwk": 0.926391,
+    "within_band_pass_rate": 0.375,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9263910590277777
+  },
+  {
+    "candidate_idx": 4,
+    "candidate_hash": "91b19dfa6c1a1862",
+    "select_score": 0.698122,
+    "macro_set_qwk": 0.46578,
+    "mean_soft_qwk": 0.930464,
+    "within_band_pass_rate": 0.3125,
+    "valid_json_rate": 1.0,
+    "gepa_val_aggregate": 0.9304644097222222
+  }
+]
