@@ -1,0 +1,28 @@
+{
+  "gen_model": "Qwen3-30B-A3B-Instruct-2507",
+  "rc_model": "Qwen3.8-27B",
+  "rc_reasoning": "high",
+  "feedback_mode": "verdicts_directional",
+  "seed_prompt": "/vast/xli/bkb45/essay_eval/apo_asap/prompts/asap_L2_nodiag.json",
+  "best_playbook_path": "/vast/xli/bkb45/essay_eval/apo_asap/results/train/ACE_L2_nodiag/fold2/best_playbook.txt",
+  "stable_playbook_path": "/vast/xli/bkb45/essay_eval/apo_asap/results/ace/Qwen3-30B-A3B-Instruct-2507/best_playbook.txt",
+  "best_prompt_path": "/vast/xli/bkb45/essay_eval/apo_asap/results/train/ACE_L2_nodiag/fold2/best_prompt.json",
+  "stable_prompt_path": "/vast/xli/bkb45/essay_eval/apo_asap/results/ace/Qwen3-30B-A3B-Instruct-2507/best_prompt.json",
+  "eval_curve_path": "/vast/xli/bkb45/essay_eval/apo_asap/results/train/ACE_L2_nodiag/fold2/eval_curve.json",
+  "best_select_score": 0.714998,
+  "num_val_checkpoints": 10,
+  "calls_jsonl": "/vast/xli/bkb45/essay_eval/apo_asap/results/train/ACE_L2_nodiag/fold2/ace_llm_calls.jsonl",
+  "token_totals": {
+    "gen_calls": 914,
+    "gen_input_tokens": 19912756,
+    "gen_output_tokens": 295386,
+    "rc_calls": 335,
+    "rc_input_tokens": 3162323,
+    "rc_output_tokens": 867815,
+    "rc_reasoning_tokens": 400929
+  },
+  "results_keys": [
+    "training_results"
+  ],
+  "timestamp": "2026-12-21T15:41:13.219284"
+}

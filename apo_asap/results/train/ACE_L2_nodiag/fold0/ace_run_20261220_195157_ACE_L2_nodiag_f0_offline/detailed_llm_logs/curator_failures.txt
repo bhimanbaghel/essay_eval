@@ -1,0 +1,30 @@
+
+============================================================
+CURATOR FAILURE LOG
+============================================================
+Timestamp: 2026-12-20 23:43:29
+Epoch: 0
+Step: 9
+Failure Type: json_parse_error
+Error Details: Failed to extract valid JSON from curator response
+
+Raw Curator Response (first 1000 chars):
+----------------------------------------
+{
+  "reasoning": "Three reflections reviewed. Reflections 1 and 2 confirm existing rules (sac-00008, sac-00037, laeh-00004, sac-00061, sac-00065) with no genuinely new strategies. Reflection 3 reveals a specific over-scoring failure mode: the model treated having 3 reasons (the upper end of the anchor's '2-3 reasons' range) as 'exceeding the anchor' and invoked sac-00055 to jump a full band (8→10). The anchor's numeric range is a calibration target, not a floor-to-exceed; the upper integer of the range is the anchor's expected profile. The model needed to assess per-item DEVELOPMENT DEPTH (single-sentence gesture vs. multi-sentence cause-effect elaboration) rather than item COUNT. This numeric-range interpretation error is not explicitly addressed by sac-00036 (which uses qualitative descriptor examples) or sac-00055 (which gives exceeding examples but doesn't warn against the 'upper end of range = exceeds' misreading). Adding one rule to prevent this systematic over-scoring pattern.",
+----------------------------------------
+
+Full Raw Curator Response:
+----------------------------------------
+{
+  "reasoning": "Three reflections reviewed. Reflections 1 and 2 confirm existing rules (sac-00008, sac-00037, laeh-00004, sac-00061, sac-00065) with no genuinely new strategies. Reflection 3 reveals a specific over-scoring failure mode: the model treated having 3 reasons (the upper end of the anchor's '2-3 reasons' range) as 'exceeding the anchor' and invoked sac-00055 to jump a full band (8→10). The anchor's numeric range is a calibration target, not a floor-to-exceed; the upper integer of the range is the anchor's expected profile. The model needed to assess per-item DEVELOPMENT DEPTH (single-sentence gesture vs. multi-sentence cause-effect elaboration) rather than item COUNT. This numeric-range interpretation error is not explicitly addressed by sac-00036 (which uses qualitative descriptor examples) or sac-00055 (which gives exceeding examples but doesn't warn against the 'upper end of range = exceeds' misreading). Adding one rule to prevent this systematic over-scoring pattern.",
+  "operations": [
+    {
+      "type": "ADD",
+      "section": "scale_and_calibration",
+      "content": "[sac-00091] In all sets, when a rubric anchor specifies a NUMERIC RANGE for a content feature (e.g., '2-3 reasons,' '2-3 examples,' '3-4 textual details'), reaching the UPPER INTEGER of that range is the ANCHOR'S EXPECTED PROFILE, not evidence of exceeding the anchor. The anchor's range is a calibration target (per sac-00036); the upper end of the range is where a well-executed anchor-level essay lands. To invoke sac-00055's 'exceeds the anchor → next band' pathway, the essay must demonstrate a QUALITATIVE leap in per-item development depth (multi-sentence cause-effect elaboration, a vivid concrete scenario with 2+ sensory or situational details, or a logical chain connecting the example to a broader principle) in at least one item, not merely a QUANTITATIVE match to the range's upper bound. Diagnostic: if the model's reasoning contains language like 'the student has 3 reasons, which exceeds the anchor's 2-3' or 'the student provides 4 details, exceeding the anchor's 3-4,' the reasoning is treating the upper end of the anchor's range as exceeding the anchor—a systematic over-scoring error. The correct framing: 'the student has 3 reasons, which is within the anchor's 2-3 range; the question is whether the DEVELOPMENT of those reasons exceeds the anchor's quality descriptor (e.g., "a mix of general and specific details") to reach the next band's descriptor (e.g., "mostly specific details" or "moderately well elaborated").' A single-sentence illustration per reason ('type it in and it gives you a lot of information') is the anchor's 'mix of general and specific details,' not the next band's 'mostly specific details' or 'moderately well elaborated.' This rule is distinct from sac-00036 (which governs qualitative descriptor matching), sac-00055 (which governs the general exceeds/don't-exceeds decision), and err-00069 (which catches 'acknowledges does not exceed → must not score above'); this rule targets the specific failure of misreading a numeric range's upper bound as a threshold to surpass."
+    }
+  ]
+}
+----------------------------------------
+

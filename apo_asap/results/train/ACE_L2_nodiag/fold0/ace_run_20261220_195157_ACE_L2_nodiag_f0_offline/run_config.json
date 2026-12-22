@@ -1,0 +1,20 @@
+{
+  "task_name": "ACE_L2_nodiag_f0",
+  "mode": "offline",
+  "generator_model": "Qwen3-30B-A3B-Instruct-2507",
+  "reflector_model": "Qwen3.8-27B",
+  "curator_model": "Qwen3.8-27B",
+  "config": {
+    "num_epochs": 5,
+    "max_num_rounds": 3,
+    "curator_frequency": 3,
+    "eval_steps": 24,
+    "save_steps": 24,
+    "playbook_token_budget": 80000,
+    "task_name": "ACE_L2_nodiag_f0",
+    "json_mode": false,
+    "no_ground_truth": true,
+    "save_dir": "/vast/xli/bkb45/essay_eval/apo_asap/results/train/ACE_L2_nodiag/fold0",
+    "test_workers": 4
+  }
+}
