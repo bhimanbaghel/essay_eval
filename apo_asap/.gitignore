@@ -1,7 +1,7 @@
 # Raw 16MB CSV is staged locally from /ihome/dvillarreal/alc307/...
 data/raw/
 
-# Runtime caches, SLURM logs, and large rollout artifacts
+# Runtime caches, SLURM logs, and local scratch
 __pycache__/
 *.py[oc]
 .pytest_cache/
@@ -11,3 +11,15 @@ results/*/run/prompt_cache/
 logs/
 *.out
 *.err
+
+# Archived/stale/incomplete attempts and bulky per-call raw ACE JSON logs (3+ GB).
+# Compact call logs (ace_llm_calls.jsonl, reflection_calls.jsonl), curator_failures.txt,
+# intermediate playbooks, prompts, predictions, and summaries remain tracked.
+results/**/.archived_*/
+results/**/.incomplete_*/
+results/**/.stale_*/
+results/**/.fold1_ost_broken/
+results/phase0_smoke_4961983/
+results/**/detailed_llm_logs/*.json
+results/study_report_interim.json
+results/study_summary_interim.md
