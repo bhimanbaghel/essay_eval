@@ -1,0 +1,35 @@
+
+============================================================
+CURATOR FAILURE LOG
+============================================================
+Timestamp: 2026-12-23 10:10:59
+Epoch: 0
+Step: 21
+Failure Type: json_parse_error
+Error Details: Failed to extract valid JSON from curator response
+
+Raw Curator Response (first 1000 chars):
+----------------------------------------
+{
+  "reasoning": "Reflection 1 reveals a genuine gap: err-00019's 'who did what where' test is too permissive, treating generic second-person hypothetical conditionals in a categorical list structure as narrative. The correct scoring (10, Genre Gate triggered) requires distinguishing depicted/situated events from hypothetical illustrations. Reflections 2 and 3 confirm existing rules (sac-00020/26/32 for persuasive 4→5; misc-00041 for source-dependent sufficiency) are correct but were misapplied in execution—no new rule needed. One genuinely new, actionable rule is warranted to refine the Genre Gate boundary.",
+  "operations": [
+    {
+      "type": "ADD",
+      "section": "common_mistakes_to_avoid",
+      "content": "[nsg-00006] Depicted-Event vs. Hypothetical-Illustration Genre Gate Refinement (Narrative Sets 7-8, refines err-00019): err-00019's 'who did what where' test is NECESSARY BUT NOT SUFFICIENT for passing the Genre Gate. A response that lists generic second-person hypothetical
+----------------------------------------
+
+Full Raw Curator Response:
+----------------------------------------
+{
+  "reasoning": "Reflection 1 reveals a genuine gap: err-00019's 'who did what where' test is too permissive, treating generic second-person hypothetical conditionals in a categorical list structure as narrative. The correct scoring (10, Genre Gate triggered) requires distinguishing depicted/situated events from hypothetical illustrations. Reflections 2 and 3 confirm existing rules (sac-00020/26/32 for persuasive 4→5; misc-00041 for source-dependent sufficiency) are correct but were misapplied in execution—no new rule needed. One genuinely new, actionable rule is warranted to refine the Genre Gate boundary.",
+  "operations": [
+    {
+      "type": "ADD",
+      "section": "common_mistakes_to_avoid",
+      "content": "[nsg-00006] Depicted-Event vs. Hypothetical-Illustration Genre Gate Refinement (Narrative Sets 7-8, refines err-00019): err-00019's 'who did what where' test is NECESSARY BUT NOT SUFFICIENT for passing the Genre Gate. A response that lists generic second-person hypothetical illustrations ('if you moan and groan, the boss will kick you out,' 'you don't just go rob the place, you have to wait') in a categorical list structure ('For example... Another place... Lastly...') is an EXPOSITORY LIST about where the theme applies, NOT a narrative, even though each item contains an actor-action-setting triad. Four criteria must ALL be met for Genre Gate passage: (a) PERSPECTIVE: events are depicted from a specific narrator's or character's perspective (first-person 'I' or specific named third-person), not generic second-person 'you'; (b) TEMPORAL BOUNDING: events are situated in a specific time or sequence ('last summer,' 'when I was at the doctor's office'), not timeless conditionals ('if you do X, Y happens'); (c) STRUCTURAL FORM: the response follows a narrative progression (setup → event → resolution) rather than a categorical enumeration with list-transition markers; (d) CONDITIONALITY: events are depicted as having occurred or occurring, not as hypothetical illustrations of where the theme applies. Failing ANY criterion triggers the Genre Gate (Ideas 0-1, total at or below the set's stated numerical ceiling). The common over-scoring error: the model identifies 'concrete scenarios' (actor + action + setting) in the text, declares the Genre Gate passed, then scores the essay as a narrative at 14-18, when the text is actually a list of hypothetical illustrations with no specific temporal or perspectival grounding. Diagnostic: after identifying the actor-action-setting moments, ask: 'Could this sentence be a bullet point in an essay titled "5 Situations Where [Theme] Is Needed"? If yes, it is an illustration, not a narrative event.' err-00019's 'example-driven' language refers to narratives built from concrete depicted scenes (show vs. tell), NOT to lists of hypothetical examples. This refinement prevents the specific failure where vivid hypothetical phrasing ('kick you right out of the building') is misread as narrative texture, inflating Ideas and Style by 4-6 points."
+    }
+  ]
+}
+----------------------------------------
+
